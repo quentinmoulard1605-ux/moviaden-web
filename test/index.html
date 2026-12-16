@@ -83,6 +83,14 @@ h2{font:700 20px/1.2 system-ui,sans-serif;color:var(--navy);margin:22px 2px 10px
 .it>div:not(.tile){flex:1;min-width:0}.it b{display:block;color:var(--navy);font-size:17px}.it span{font-size:13.5px;color:var(--mute)}
 .rm{background:none;border:0;color:var(--mute);font-size:13px;text-decoration:underline;padding:6px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14.5px;max-width:92vw;z-index:30;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1.5px dashed var(--teal);background:transparent;color:var(--teal);border-radius:18px;padding:14px;font-weight:700;font-size:16px;margin-top:12px}
+.scan{position:fixed;inset:0;z-index:25;background:#000;display:flex;flex-direction:column;color:#fff}
+.scan video{flex:1;min-height:0;width:100%;object-fit:cover}
+.scan .sbar{display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 16px 12px;background:rgba(0,0,0,.6)}
+.scan .sbar b{flex:1;font-size:17px}.scan .x{background:#fff}
+.scan .frame{position:absolute;left:50%;top:50%;width:min(64vw,280px);aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:20px;box-shadow:0 0 0 9999px rgba(0,0,0,.35);pointer-events:none}
+.scan .sfoot{padding:14px 16px max(16px,env(safe-area-inset-bottom));background:rgba(0,0,0,.6);font-size:14.5px;text-align:center}
+.scan .sfoot button{margin-top:10px;background:none;border:1px solid #fff;color:#fff;border-radius:12px;padding:8px 14px}
 dialog.how{border:0;border-radius:20px;padding:20px;max-width:420px;background:var(--card);color:var(--ink)}
 dialog.how::backdrop{background:rgba(15,26,38,.45)}
 dialog.how h3{margin:0 0 8px;color:var(--navy);font-size:19px}
@@ -224,6 +232,46 @@ function suiviHTML(id, s) {
     : `<p style="margin:0">Après chaque séance, ton suivi s'affiche ici : la date, ce que tu as fait et ton effort sur 10.</p>`}</div>`;
 }
 
+/* ---------- Ajouter une séance en scannant son QR code depuis la page (utile sur iPhone : l'appli de l'écran d'accueil a sa propre mémoire) ---------- */
+const addBtn = () => `<button class="add" data-a="scan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg>Ajouter une séance : scanner son QR code</button>`;
+let SC = null;
+const loadQR = () => window.jsQR ? Promise.resolve() : new Promise((res, rej) => {const s = document.createElement("script"); s.src = "jsqr.min.js"; s.onload = res; s.onerror = rej; document.head.append(s)});
+function idFrom(text) {
+  try {const u = new URL(String(text).trim()); if (!/moviaden-web/.test(u.pathname)) return ""; const id = u.searchParams.get("s"); return id && /^[\w-]{6,200}$/.test(id) ? id : ""} catch (e) {return ""}
+}
+async function scan() {
+  stopScan();
+  const o = document.createElement("div"); o.className = "scan";
+  o.innerHTML = `<div class="sbar"><b>Scanne le QR code de ta fiche</b><button class="x" data-a="scanx" aria-label="Fermer">×</button></div><video playsinline muted autoplay></video><div class="frame"></div><div class="sfoot" id="sfoot">Place le QR code dans le cadre.<br><button data-a="paste">Coller un lien à la place</button></div>`;
+  document.body.append(o); document.body.style.overflow = "hidden";
+  SC = {o, stream: null, t: 0};
+  try {
+    await loadQR();
+    SC.stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: "environment"}, audio: false});
+    const v = o.querySelector("video"); v.srcObject = SC.stream; await v.play();
+    const c = document.createElement("canvas"), g = c.getContext("2d", {willReadFrequently: true});
+    const loop = () => {
+      if (!SC) return;
+      if (v.videoWidth) {
+        const k = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight)); c.width = v.videoWidth * k; c.height = v.videoHeight * k;
+        g.drawImage(v, 0, 0, c.width, c.height);
+        const r = jsQR(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height, {inversionAttempts: "dontInvert"});
+        if (r && r.data) {const id = idFrom(r.data); if (id) return found(id); $("#sfoot").firstChild.textContent = "Ce QR code n'est pas celui d'une fiche Moviaden."}
+      }
+      SC.t = setTimeout(loop, 220);
+    };
+    loop();
+  } catch (e) {
+    $("#sfoot").innerHTML = `Impossible d'ouvrir l'appareil photo${e && e.name === "NotAllowedError" ? " : autorise-le pour Moviaden dans les réglages" : ""}.<br><button data-a="paste">Coller un lien à la place</button>`;
+  }
+}
+function stopScan() {if (!SC) return; clearTimeout(SC.t); if (SC.stream) SC.stream.getTracks().forEach(t => t.stop()); SC.o.remove(); document.body.style.overflow = ""; SC = null}
+function found(id) {
+  stopScan(); try {navigator.vibrate && navigator.vibrate(60)} catch (e) {}
+  history.pushState(null, "", "?s=" + encodeURIComponent(id)); ADDING = id; route();
+}
+let ADDING = "";
+
 /* ---------- Écrans ---------- */
 let CUR = null; // {id, s}
 function topBar() {
@@ -234,7 +282,7 @@ function fail(t, d) {$("#app").innerHTML = `${topBar()}<div class="msg"><b>${esc
 
 function showSeance(id, s, offline) {
   CUR = {id, s};
-  if (STANDALONE && !store.all()[id]) keepSilently(id, s);
+  if ((STANDALONE || ADDING === id) && !store.all()[id]) {keepSilently(id, s); if (ADDING === id) toast("Séance ajoutée à Mes séances ✓"); ADDING = ""}
   const f = format(s), kept = !!store.all()[id], G = GAME(s);
   document.title = `${s.obj || "Séance"} · Moviaden`;
   try {localStorage.setItem(LAST, id)} catch (e) {}
@@ -262,6 +310,7 @@ function showSeance(id, s, offline) {
     ${guideHTML(s)}
     ${suiviHTML(id, s)}
     <div class="warn"><b>Sécurité · arrête-toi si…</b> douleur dans la poitrine, palpitations, malaise ou vertige, essoufflement inhabituel qui ne passe pas au repos, douleur articulaire vive. Respire sans bloquer. Urgence : <b>15</b> ou <b>112</b>. Ces exercices ne remplacent pas un avis médical : en cas de doute, demande conseil à ton médecin ou à ton enseignant APA.</div>
+    ${STANDALONE ? addBtn() : ""}
     ${s.updated ? `<p class="upd">Séance mise à jour le ${new Date(+s.updated).toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"})}.</p>` : ""}`;
   scrollTo(0, 0);
 }
@@ -272,8 +321,8 @@ function showHome() {
   if (history.replaceState) history.replaceState(null, "", location.pathname);
   $("#app").innerHTML = `${topBar()}<h1 style="margin:6px 2px 14px">Mes séances</h1>
     ${L.length ? `<div class="list">${L.map(([id, e]) => `<button class="it" data-a="open" data-id="${esc(id)}">${tileHTML(e.s)}<div><b>${esc(e.s.obj || e.s.title || "Séance")}</b><span>${esc(format(e.s).t)} · ${(e.s.exos || []).length} exercices${e.done ? ` · faite ${e.done} fois` : ""}</span></div><span class="chev">›</span></button>`).join("")}</div>
-      <p class="note">Ces séances sont gardées sur ce téléphone et marchent sans internet. Elles se mettent à jour quand ton enseignant les modifie.</p>`
-    : `<div class="msg"><b>Aucune séance gardée</b>${STANDALONE ? "Scanne le QR code de ta fiche avec l'appareil photo, puis ajoute la page de la séance à l'écran d'accueil : elle s'y gardera toute seule." : "Scanne le QR code d'une fiche Moviaden, puis appuie sur « Garder cette séance »."}</div>`}`;
+      <p class="note">Ces séances sont gardées sur ce téléphone et marchent sans internet. Elles se mettent à jour quand ton enseignant les modifie.</p>${addBtn()}`
+    : `<div class="msg"><b>Aucune séance gardée</b>Touche le bouton ci-dessous et scanne le QR code de ta fiche Moviaden.</div>${addBtn()}`}`;
 }
 
 /* Appli ajoutée à l'écran d'accueil : elle s'ouvre sur la séance en cours (l'iPhone y garde ses propres données). */
@@ -304,7 +353,7 @@ async function keep() {
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   const d = document.createElement("dialog"); d.className = "how";
   d.innerHTML = `<h3>Séance gardée ✓</h3><p style="margin:0">Pour la retrouver d'un geste, ajoute Moviaden à ton écran d'accueil :</p>
-    <ol>${ios ? "<li>Touche le bouton <b>Partager</b> de Safari (carré avec une flèche).</li><li>Choisis <b>Sur l'écran d'accueil</b>.</li>" : "<li>Touche le menu <b>⋮</b> du navigateur.</li><li>Choisis <b>Ajouter à l'écran d'accueil</b> ou <b>Installer l'application</b>.</li>"}</ol>
+    <ol>${ios ? "<li>Touche le bouton <b>Partager</b> de Safari (carré avec une flèche).</li><li>Choisis <b>Sur l'écran d'accueil</b>.</li></ol><p style=\"margin:0 0 12px;font-size:14px;color:var(--mute)\">Tu as déjà Moviaden sur ton écran d'accueil ? Ouvre-la et touche <b>Ajouter une séance</b> pour scanner ce QR code : sur iPhone, l'appli a sa propre mémoire.</p><ol style=\"display:none\">" : "<li>Touche le menu <b>⋮</b> du navigateur.</li><li>Choisis <b>Ajouter à l'écran d'accueil</b> ou <b>Installer l'application</b>.</li>"}</ol>
     <button class="go" type="button">J'ai compris</button>`;
   document.body.append(d); d.querySelector("button").onclick = () => {d.close(); d.remove()}; d.showModal();
 }
@@ -489,6 +538,9 @@ document.addEventListener("click", ev => {
   if (a === "home") return showHome();
   if (a === "open") {const e = store.all()[b.dataset.id]; if (e) {history.pushState(null, "", "?s=" + encodeURIComponent(b.dataset.id)); route()} return}
   if (a === "play") return play();
+  if (a === "scan") return scan();
+  if (a === "scanx") return stopScan();
+  if (a === "paste") {const t = prompt("Colle le lien de la séance :"); const id = t && idFrom(t); if (id) found(id); else if (t) toast("Ce lien n'est pas celui d'une séance Moviaden."); return}
   if (a === "keep") return keep();
   if (!P) return;
   if (a === "eff") {P.eff = +b.dataset.v; if (CUR) suivi.set(CUR.id, 0, "effort", P.eff); return render()}
