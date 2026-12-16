@@ -228,7 +228,6 @@ function fail(t, d) {$("#app").innerHTML = `${topBar()}<div class="msg"><b>${esc
 
 function showSeance(id, s, offline) {
   CUR = {id, s};
-  manifestFor(id);
   if (STANDALONE && !store.all()[id]) keepSilently(id, s);
   const f = format(s), kept = !!store.all()[id], G = GAME(s);
   document.title = `${s.obj || "Séance"} · Moviaden`;
@@ -268,21 +267,12 @@ function showHome() {
   $("#app").innerHTML = `${topBar()}<h1 style="margin:6px 2px 14px">Mes séances</h1>
     ${L.length ? `<div class="list">${L.map(([id, e]) => `<button class="it" data-a="open" data-id="${esc(id)}">${tileHTML(e.s)}<div><b>${esc(e.s.obj || e.s.title || "Séance")}</b><span>${esc(format(e.s).t)} · ${(e.s.exos || []).length} exercices${e.done ? ` · faite ${e.done} fois` : ""}</span></div><span class="chev">›</span></button>`).join("")}</div>
       <p class="note">Ces séances sont gardées sur ce téléphone et marchent sans internet. Elles se mettent à jour quand ton enseignant les modifie.</p>`
-    : `<div class="msg"><b>Aucune séance gardée</b>Scanne le QR code d'une fiche Moviaden, puis appuie sur « Garder cette séance ».</div>`}`;
+    : `<div class="msg"><b>Aucune séance gardée</b>${STANDALONE ? "Scanne le QR code de ta fiche avec l'appareil photo, puis ajoute la page de la séance à l'écran d'accueil : elle s'y gardera toute seule." : "Scanne le QR code d'une fiche Moviaden, puis appuie sur « Garder cette séance »."}</div>`}`;
 }
 
 /* Appli ajoutée à l'écran d'accueil : elle s'ouvre sur la séance en cours (l'iPhone y garde ses propres données). */
 const STANDALONE = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-let mfUrl = "";
-function manifestFor(id) {
-  const base = location.origin + location.pathname.replace(/[^/]*$/, "");
-  const m = {name: "Moviaden", short_name: "Moviaden", lang: "fr", display: "standalone", background_color: "#f4f7f8", theme_color: "#1B3454",
-    start_url: id ? base + "?s=" + encodeURIComponent(id) : base, scope: base,
-    icons: [{src: base + "icon-192.png", sizes: "192x192", type: "image/png"}, {src: base + "icon-512.png", sizes: "512x512", type: "image/png"}, {src: base + "icon-maskable.png", sizes: "512x512", type: "image/png", purpose: "maskable"}]};
-  if (mfUrl) URL.revokeObjectURL(mfUrl);
-  mfUrl = URL.createObjectURL(new Blob([JSON.stringify(m)], {type: "application/manifest+json"}));
-  const l = $("#mf"); if (l) l.href = mfUrl;
-}
+/* Le manifeste n'a pas d'adresse de départ : l'icône ajoutée à l'écran d'accueil rouvre la page de la séance (adresse avec ?s=…). */
 async function keepSilently(id, s) {
   const m = store.all(); if (m[id]) return;
   m[id] = {s, t: Date.now(), done: 0}; store.put(m);
