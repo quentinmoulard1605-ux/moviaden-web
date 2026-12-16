@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Séance · Moviaden</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f8,#0f1a26);--card:light-dark(#fff,#16263a);--ink:light-dark(#1d2733,#e8eef3);--mute:light-dark(#5d6873,#9fb0c0);--line:light-dark(#dde3e7,#253a52);--navy:light-dark(#1B3454,#cfe0f2);--tint:light-dark(#e8f5f5,#123438);--teal:light-dark(#006f6d,#4fd1c5);--coral:light-dark(#b8392c,#ff8a76)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{max-width:640px;margin:0 auto;padding:16px 16px 40px}
+.brand{display:flex;align-items:center;gap:10px;margin:4px 0 16px}
+.brand svg{width:36px;height:36px;flex:none}
+.brand b{font:800 22px/1 system-ui,sans-serif;color:var(--navy);letter-spacing:-.02em}
+.brand span{display:block;font-size:12.5px;color:var(--mute);font-weight:500;margin-top:2px}
+.card{background:var(--card);border-radius:20px;padding:18px;box-shadow:0 1px 0 var(--line);margin-bottom:14px}
+.hd{display:flex;gap:14px;align-items:flex-start}
+.tile{flex:none;width:64px;height:64px;border-radius:14px;background:#2f6fd6;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;line-height:1.05}
+.tile small{font-size:10.5px;letter-spacing:.04em}.tile b{font-size:24px}
+.tile.doux{background:#00797a}.tile.modéré{background:#d9483a}.tile.actif{background:#2f6fd6}
+h1{font:800 26px/1.15 system-ui,sans-serif;color:var(--navy);margin:0}
+.sub{color:var(--mute);font-size:14.5px;margin-top:4px}
+.fmt{margin-top:14px;background:var(--tint);border-radius:14px;padding:12px 14px;font-size:15px}
+.fmt b{color:var(--teal)}
+.steps3{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;margin-top:12px;font-size:13px}
+.steps3 div{background:var(--bg);border-radius:12px;padding:8px 10px}
+.steps3 div:nth-child(2){background:light-dark(#fdeceb,#3a1f1c)}
+.steps3 b{display:block;color:var(--navy);font-size:13.5px}
+h2{font:700 20px/1.2 system-ui,sans-serif;color:var(--navy);margin:22px 2px 10px}
+.ex{background:var(--card);border-radius:18px;margin-bottom:10px;box-shadow:0 1px 0 var(--line);overflow:hidden}
+.ex summary{list-style:none;display:flex;gap:12px;align-items:center;padding:10px;cursor:pointer}
+.ex summary::-webkit-details-marker{display:none}
+.num{flex:none;width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--teal);display:grid;place-items:center;font-weight:800;font-size:14px}
+.ph{flex:none;width:96px;height:72px;border-radius:12px;background:#fff;border:1px solid var(--line);overflow:hidden;display:grid;place-items:center}
+.ph img{width:100%;height:100%;object-fit:contain}
+.ph.none{font-size:11px;color:#5d6873;text-align:center;padding:4px}
+.nm{flex:1;min-width:0}.nm b{display:block;color:var(--navy);font-size:16.5px;line-height:1.25}
+.dose{display:inline-block;margin-top:5px;background:#d9483a;color:#fff;border-radius:99px;padding:1px 10px;font-weight:700;font-size:13.5px}
+.chev{flex:none;color:var(--mute);transition:transform .2s}.ex[open] .chev{transform:rotate(90deg)}
+.det{padding:0 14px 14px;font-size:15px}
+.det .big{width:100%;max-height:300px;object-fit:contain;background:#fff;border-radius:14px;border:1px solid var(--line);margin-bottom:10px}
+.det h3{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:12px 0 4px}
+.det ol,.det ul{margin:0;padding-left:20px}
+.warn{font-size:13.5px;color:var(--mute);background:var(--card);border-radius:16px;padding:14px;margin-top:18px;box-shadow:0 1px 0 var(--line)}
+.warn b{color:var(--ink)}
+.upd{font-size:12.5px;color:var(--mute);text-align:center;margin-top:14px}
+.msg{text-align:center;padding:40px 10px;color:var(--mute)}
+.msg b{display:block;color:var(--navy);font-size:20px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<main class="app" id="app"><div class="msg">Chargement de la séance…</div></main>
+<script>
+/* Page ouverte par le QR code d'une fiche Moviaden : lit la séance publiée (toujours la dernière version). */
+const CFG = {projectId: "moviaden-2cb05", apiKey: "AIzaSyDiD_K_o4doT3UNMVQImBZIPDpmFb9050E"};
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const LOGO = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#00A4A6"/><path d="M8 29V13l8 10 8-10v16" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="31" cy="11.5" r="3.3" fill="#FF7A59"/><path d="M34.25 11.9C34.3 15.6 32.6 18.4 29.6 20.1Q28.9 20.4 28.6 19.8Q28.4 19.3 28.9 18.9C30.4 17.7 31.3 16.3 31.5 14.8Z" fill="#FF7A59"/></svg>';
+const brand = `<div class="brand">${LOGO}<div><b>Moviaden</b><span>Chacun son mouv’.</span></div></div>`;
+
+/* Valeurs Firestore (API REST) → objets JavaScript */
+function val(v) {
+  if (!v) return null;
+  if ("stringValue" in v) return v.stringValue;
+  if ("integerValue" in v) return +v.integerValue;
+  if ("doubleValue" in v) return +v.doubleValue;
+  if ("booleanValue" in v) return v.booleanValue;
+  if ("nullValue" in v) return null;
+  if ("arrayValue" in v) return (v.arrayValue.values || []).map(val);
+  if ("mapValue" in v) return obj(v.mapValue.fields || {});
+  if ("timestampValue" in v) return v.timestampValue;
+  return null;
+}
+const obj = f => Object.fromEntries(Object.entries(f).map(([k, v]) => [k, val(v)]));
+
+const mmss = s => s >= 60 ? `${Math.floor(s / 60)} min${s % 60 ? " " + (s % 60) + " s" : ""}` : `${s} s`;
+function format(s) {
+  const r = +s.rounds || 0, w = +s.work || 0, re = +s.rest || 0, p = +s.pause || 0;
+  if (s.game === "de" || s.dice) return {t: "Jeu de dé", d: `${s.draws ? s.draws + " lancers · " : ""}lance le dé : le chiffre donne l'exercice.`};
+  if (s.game === "cartes") return {t: "Jeu de cartes", d: `${s.draws ? s.draws + " cartes · " : ""}la couleur donne l'exercice, la valeur le nombre de répétitions.`};
+  if (s.fmt === "tabata") return {t: "Tabata", d: `${r || 8} × ${w || 20} s d'effort / ${re || 10} s de récup par exercice${p ? ` · ${mmss(p)} entre les exercices` : ""}.`};
+  if (s.fmt === "serie") return {t: `Séries · ${r || 3} séries`, d: `Toutes les séries d'un exercice avant le suivant${re ? ` · ${mmss(re)} de récup entre les séries` : ""}${p ? ` · ${mmss(p)} entre les exercices` : ""}.`};
+  return {t: `Circuit × ${r || 3} tours`, d: `${w ? w + " s d'effort" : ""}${re ? " · " + re + " s de récup" : ""}${p ? ` · ${mmss(p)} entre les tours` : ""}.`};
+}
+const list = (a, tag) => a && a.length ? `<${tag}>${a.map(x => `<li>${esc(x)}</li>`).join("")}</${tag}>` : "";
+
+function render(s) {
+  const f = format(s), tile = String(s.tile || "").toLowerCase();
+  document.title = `${s.obj || "Séance"} · Moviaden`;
+  const exos = (s.exos || []).map((e, i) => {
+    const img = e.img ? `<img src="${esc(e.img)}" alt="" loading="lazy">` : "";
+    const dose = e.dose || (s.game === "cartes" ? "" : s.work ? s.work + " s" : "");
+    return `<details class="ex"><summary><span class="num">${s.game === "cartes" ? ["♥", "♠", "♣", "♦"][i] || i + 1 : i + 1}</span><div class="ph${img ? "" : " none"}">${img || "Sans photo"}</div>
+      <div class="nm"><b>${esc(e.name)}</b>${dose ? `<span class="dose">${esc(dose)}</span>` : ""}</div><span class="chev" aria-hidden="true">›</span></summary>
+      <div class="det">${img ? `<img class="big" src="${esc(e.img)}" alt="${esc(e.name)}">` : ""}
+        ${e.dep ? `<h3>Position de départ</h3><p style="margin:0">${esc(e.dep)}</p>` : ""}
+        ${e.steps && e.steps.length ? `<h3>Mouvement</h3>${list(e.steps, "ol")}` : e.move ? `<h3>Mouvement</h3><p style="margin:0">${esc(e.move)}</p>` : ""}
+        ${e.cues && e.cues.length ? `<h3>Points clés</h3>${list(e.cues, "ul")}` : ""}
+      </div></details>`;
+  }).join("");
+  $("#app").innerHTML = `${brand}
+    <section class="card"><div class="hd">${s.tile ? `<div class="tile ${esc(tile)}"><small>${esc(s.tile)}</small><b>${esc(s.disp || "")}</b></div>` : ""}
+      <div><h1>${esc(s.obj || s.title || "Séance")}</h1><div class="sub">${esc(s.title || "")}${s.duration ? ` · ${esc(s.duration)} min` : ""}</div>
+      ${s.mat ? `<div class="sub">Matériel : <b>${esc(s.mat)}</b></div>` : ""}</div></div>
+      <div class="fmt"><b>${esc(f.t)}</b><br>${esc(f.d)}</div>
+      <div class="steps3"><div><b>Échauffement</b>5 min de mobilité</div><div><b>${esc(f.t)}</b>${s.exos ? s.exos.length : 0} exercices</div><div><b>Retour au calme</b>5 min d'étirements</div></div>
+    </section>
+    <h2>Les ${(s.exos || []).length} exercices</h2>${exos}
+    <div class="warn"><b>Avant de commencer.</b> Ces exercices ne remplacent pas un avis médical. Va à ton rythme, respire normalement et arrête en cas de douleur, de malaise ou d'essoufflement inhabituel. En cas de doute, demande conseil à ton médecin ou à ton enseignant APA.</div>
+    ${s.updated ? `<p class="upd">Séance mise à jour le ${new Date(+s.updated).toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"})}.</p>` : ""}`;
+}
+function fail(t, d) {$("#app").innerHTML = `${brand}<div class="msg"><b>${esc(t)}</b>${esc(d)}</div>`}
+
+(async () => {
+  const id = new URLSearchParams(location.search).get("s");
+  if (!id || !/^[\w-]{6,200}$/.test(id)) return fail("Séance introuvable", "Le lien du QR code est incomplet.");
+  try {
+    const r = await fetch(`https://firestore.googleapis.com/v1/projects/${CFG.projectId}/databases/(default)/documents/partages/${encodeURIComponent(id)}?key=${CFG.apiKey}`);
+    if (r.status === 404) return fail("Séance introuvable", "Elle a peut-être été supprimée par ton enseignant.");
+    if (!r.ok) throw new Error(r.status);
+    render(obj((await r.json()).fields || {}));
+  } catch (e) {
+    fail("Séance indisponible", "Vérifie ta connexion internet puis recharge la page.");
+  }
+})();
+</script>
+</body>
+</html>
