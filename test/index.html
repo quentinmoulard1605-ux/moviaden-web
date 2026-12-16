@@ -53,6 +53,19 @@ h2{font:700 20px/1.2 system-ui,sans-serif;color:var(--navy);margin:22px 2px 10px
 .det .big{width:100%;max-height:300px;object-fit:contain;background:#fff;border-radius:14px;border:1px solid var(--line);margin-bottom:10px}
 .det h3{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:12px 0 4px}
 .det ol,.det ul{margin:0;padding-left:20px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.g2{grid-template-columns:1fr}}
+.gd{background:var(--card);border-radius:18px;padding:14px;box-shadow:0 1px 0 var(--line)}
+.gd .ic{display:flex;gap:12px;align-items:center}.gd .ic svg{width:44px;height:44px;flex:none}
+.gd b{color:var(--navy)}.gd small{display:block;color:var(--teal);font-weight:700;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase}
+.gd p{margin:6px 0 0;font-size:14.5px}
+.evo{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14.5px;margin-top:8px}.evo b{color:var(--navy)}
+.evh{font-weight:800;font-size:13px;letter-spacing:.04em;margin-top:4px}.evh.f{color:var(--teal)}.evh.d{color:var(--coral)}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px}.scale div{border-radius:10px;padding:7px 6px;font-size:12px;line-height:1.25;font-weight:700;color:#1B3454}.scale div:nth-child(n+4){color:#fff}
+.suivi{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:8px}.suivi th{background:var(--navy);color:var(--bg);font-weight:700;font-size:13px;padding:7px 6px;text-align:left}.suivi td{border-bottom:1px solid var(--line);padding:8px 6px}
+.eff{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;margin-top:10px}.eff button{border:0;border-radius:10px;height:42px;font-weight:800;font-size:15px;color:#1B3454;padding:0}.eff button:nth-child(n+8){color:#fff}
+.eff button[aria-pressed=true]{outline:3px solid var(--navy);outline-offset:2px}
+.effl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:4px}
 .warn{font-size:13.5px;color:var(--mute);background:var(--card);border-radius:16px;padding:14px;margin-top:18px;box-shadow:0 1px 0 var(--line)}
 .warn b{color:var(--ink)}
 .upd{font-size:12.5px;color:var(--mute);text-align:center;margin-top:14px}
@@ -169,6 +182,42 @@ const tileHTML = s => s.tile ? `<div class="tile ${esc(String(s.tile).toLowerCas
 const list = (a, tag) => a && a.length ? `<${tag}>${a.map(x => `<li>${esc(x)}</li>`).join("")}</${tag}>` : "";
 const doseOf = (e, s) => GAME(s) === "cartes" ? "" : e.dose ? String(e.dose).replace(/^\s*x\s*/i, "× ") : (s.fmt === "tabata" ? (+s.work || 20) + " s" : (+s.work || 30) + " s");
 
+/* ---------- Guide de séance (même contenu que la page 2 de la fiche) ---------- */
+const PIC = ['<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#00A4A6"/><path d="M32 14a18 18 0 1 1-15.6 9" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M13 13l3.6 10.4L27 20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="32" r="5" fill="#FF7A59"/></svg>',
+  '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#00A4A6"/><path d="M14 24c4-4 8-4 12 0s8 4 12 0 8-4 12 0M14 34c4-4 8-4 12 0s8 4 12 0 8-4 12 0M14 44c4-4 8-4 12 0s8 4 12 0 8-4 12 0" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></svg>'];
+const SCALE = [["0 à 2", "Très facile", "#A2CED7"], ["3 à 4", "Facile", "#69BEB1"], ["5 à 6", "Difficile", "#FFBD74"], ["7 à 8", "Très difficile", "#C84932"], ["9 à 10", "Maximal", "#992524"]];
+const effCol = n => SCALE[n <= 2 ? 0 : n <= 4 ? 1 : n <= 6 ? 2 : n <= 8 ? 3 : 4][2];
+function rule(s) {
+  const G = GAME(s);
+  if (G === "cartes") return "Cœur, pique, trèfle et carreau indiquent le mouvement, la valeur le nombre de répétitions. Après un joker, 2 minutes de repos.";
+  if (G === "de") return "Fais l'exercice correspondant à chaque lancer. Si le même chiffre sort trois fois de suite, relance le dé.";
+  if (s.fmt === "tabata") return "Finis les intervalles d'un exercice avant de passer au suivant. Repère d'effort : 6 à 7 sur 10.";
+  if (s.fmt === "serie") return "Fais toutes les séries d'un exercice avant de passer au suivant. Repère d'effort : 5 à 6 sur 10.";
+  return "Suis les exercices dans l'ordre et reprends au premier à chaque tour. Repère d'effort : 5 à 6 sur 10.";
+}
+function guideHTML(s) {
+  const evo = (h, c, L) => `<div><div class="evh ${c}">${h}</div><div class="evo">${L.map(([k, v]) => `<b>${k}</b><span>${v}</span>`).join("")}</div></div>`;
+  return `<h2>Guide de séance</h2>
+    <div class="g2"><div class="gd"><div class="ic">${PIC[0]}<div><small>Échauffement · 5 min</small><b>Mobilité articulaire</b></div></div><p>Mobilise doucement toutes les articulations, de la tête aux pieds.</p></div>
+      <div class="gd"><div class="ic">${PIC[1]}<div><small>Retour au calme · 5 min</small><b>Étirements et relaxation</b></div></div><p>Reviens au calme à ton rythme, sans forcer, en respirant.</p></div></div>
+    <div class="gd" style="margin-top:10px"><small>${esc(format(s).t)}</small><p style="margin-top:2px">${esc(rule(s))}</p></div>
+    <div class="gd" style="margin-top:10px"><small>Faire évoluer la séance · un seul changement à la fois</small>
+      <div class="g2" style="margin-top:6px">${evo("PLUS FACILE", "f", [["Effort", "Réduire la durée"], ["Récupération", "Allonger la pause"], ["Amplitude", "Réduire le mouvement"], ["Appui", "Ajouter un appui"]])}${evo("PLUS DIFFICILE", "d", [["Effort", "Allonger la durée"], ["Récupération", "Raccourcir la pause"], ["Amplitude", "Augmenter le mouvement"], ["Appui", "Réduire l'appui"]])}</div></div>
+    <div class="gd" style="margin-top:10px"><small>Mon effort sur 10</small><div class="scale">${SCALE.map(([n, t, c]) => `<div style="background:${c}">${n}<br>${t}</div>`).join("")}</div>
+      <p style="font-size:13.5px;color:var(--mute)">Quand la séance te paraît facile (3 à 4) deux fois de suite, demande à ton enseignant de passer au niveau supérieur.</p></div>`;
+}
+
+/* ---------- Mon suivi : tenu automatiquement sur le téléphone ---------- */
+const SK = "mvw-suivi";
+const suivi = {all() {try {return JSON.parse(localStorage.getItem(SK) || "{}") || {}} catch (e) {return {}}}, get(id) {return this.all()[id] || []},
+  add(id, e) {const m = this.all(); (m[id] = m[id] || []).unshift(e); m[id] = m[id].slice(0, 60); try {localStorage.setItem(SK, JSON.stringify(m))} catch (x) {}},
+  set(id, i, k, v) {const m = this.all(); if (m[id] && m[id][i]) {m[id][i][k] = v; try {localStorage.setItem(SK, JSON.stringify(m))} catch (x) {}}}};
+function suiviHTML(id, s) {
+  const L = suivi.get(id).slice(0, 10);
+  return `<h2>Mon suivi</h2><div class="gd">${L.length ? `<table class="suivi"><thead><tr><th>Date</th><th>Fait</th><th>Effort /10</th></tr></thead><tbody>${L.map(e => `<tr><td>${new Date(e.d).toLocaleDateString("fr-FR", {day: "numeric", month: "short"})}</td><td>${esc(e.fait)}</td><td>${e.effort == null ? "—" : `<b style="display:inline-block;min-width:30px;text-align:center;border-radius:8px;padding:1px 6px;background:${effCol(e.effort)};color:${e.effort > 6 ? "#fff" : "#1B3454"}">${e.effort}</b>`}</td></tr>`).join("")}</tbody></table>`
+    : `<p style="margin:0">Après chaque séance, ton suivi s'affiche ici : la date, ce que tu as fait et ton effort sur 10.</p>`}</div>`;
+}
+
 /* ---------- Écrans ---------- */
 let CUR = null; // {id, s}
 function topBar() {
@@ -205,7 +254,9 @@ function showSeance(id, s, offline) {
       <p class="note">${offline ? "Hors connexion : dernière version gardée sur ce téléphone." : kept ? `Elle reste disponible même sans internet${last ? ` · faite ${last} fois` : ""}.` : "Pour la retrouver plus tard, même sans internet."} Commence par 5 min d'échauffement, termine par 5 min d'étirements.</p>
     </section>
     <h2>Les ${(s.exos || []).length} exercices</h2>${exos}
-    <div class="warn"><b>Avant de commencer.</b> Ces exercices ne remplacent pas un avis médical. Va à ton rythme, respire normalement et arrête en cas de douleur, de malaise ou d'essoufflement inhabituel. En cas de doute, demande conseil à ton médecin ou à ton enseignant APA.</div>
+    ${guideHTML(s)}
+    ${suiviHTML(id, s)}
+    <div class="warn"><b>Sécurité · arrête-toi si…</b> douleur dans la poitrine, palpitations, malaise ou vertige, essoufflement inhabituel qui ne passe pas au repos, douleur articulaire vive. Respire sans bloquer. Urgence : <b>15</b> ou <b>112</b>. Ces exercices ne remplacent pas un avis médical : en cas de doute, demande conseil à ton médecin ou à ton enseignant APA.</div>
     ${s.updated ? `<p class="upd">Séance mise à jour le ${new Date(+s.updated).toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"})}.</p>` : ""}`;
   scrollTo(0, 0);
 }
@@ -414,6 +465,11 @@ function gameDone(passed) {
 }
 function finish() {
   P.mode = "end"; P.end = Date.now(); clearInterval(tick); tick = null; awake(false); beep(true);
+  if (CUR) {
+    const s = P.s, n = (s.exos || []).length || 1, G = P.G;
+    const fait = G === "cartes" ? `${P.n} carte${P.n > 1 ? "s" : ""}` : G === "de" ? `${P.n} lancer${P.n > 1 ? "s" : ""}` : s.fmt === "serie" || s.fmt === "tabata" ? `${P.done}/${n * rounds(s)} séries` : `${Math.floor(P.done / n)}/${rounds(s)} tours`;
+    suivi.add(CUR.id, {d: Date.now(), fait, effort: null, dur: Math.round((P.end - P.t0) / 1000)}); P.si = 0;
+  }
   const m = store.all(); if (CUR && m[CUR.id]) {m[CUR.id].done = (m[CUR.id].done || 0) + 1; m[CUR.id].t = Date.now(); store.put(m)}
   render();
 }
@@ -423,6 +479,10 @@ function reportHTML() {
   return `<div class="rep"><h2>Bravo !</h2><p>${reps ? `${reps} répétitions · ` : ""}place au retour au calme.</p>
     <dl><div><dt>Durée</dt><dd>${t(dur)}</dd></div><div><dt>${P.work >= 1 ? "Effort" : "Répétitions"}</dt><dd>${P.work >= 1 ? t(P.work) : reps}</dd></div><div><dt>Exercices faits</dt><dd>${P.done}</dd></div><div><dt>Passés</dt><dd>${P.skip}</dd></div></dl>
     ${L.length ? `<ul>${L.sort((a, b) => b[1].n - a[1].n).map(([k, e]) => `<li><b>${esc(k)}</b> × ${e.n}${e.reps ? ` · ${e.reps} rép.` : ""}</li>`).join("")}</ul>` : ""}
+    <p style="margin:16px 0 0;color:var(--navy);font-weight:700;text-align:left">Ton effort sur 10 ?</p>
+    <div class="eff" role="group" aria-label="Effort sur 10">${Array.from({length: 11}, (_, i) => `<button type="button" data-a="eff" data-v="${i}" aria-pressed="${P.eff === i}" style="background:${effCol(i)}">${i}</button>`).join("")}</div>
+    <div class="effl"><span>Très facile</span><span>Maximal</span></div>
+    ${P.eff != null ? `<p style="margin:8px 0 0;color:var(--teal);text-align:left">Noté dans ton suivi ✓</p>` : ""}
     <div class="acts"><button class="go" data-a="close">Fermer</button></div></div>`;
 }
 
@@ -435,6 +495,7 @@ document.addEventListener("click", ev => {
   if (a === "play") return play();
   if (a === "keep") return keep();
   if (!P) return;
+  if (a === "eff") {P.eff = +b.dataset.v; if (CUR) suivi.set(CUR.id, 0, "effort", P.eff); return render()}
   if (a === "close") {if (P.mode === "end" || confirm("Quitter la séance ?")) close(); return}
   if (a === "pause") {
     P.paused = !P.paused;
