@@ -7,7 +7,13 @@
 <meta name="theme-color" content="#f4f7f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1a26" media="(prefers-color-scheme: dark)">
 <title>Moviaden</title>
-<link rel="manifest" id="mf" href="manifest.webmanifest">
+<script>
+/* iPhone : pas de manifeste, pour que « Sur l'écran d'accueil » garde l'adresse exacte de la séance (?s=…).
+   Ailleurs (Android) : manifeste pour l'installation. */
+if (!/iphone|ipad|ipod/i.test(navigator.userAgent) && !(navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) {
+  const l = document.createElement("link"); l.rel = "manifest"; l.href = "manifest.webmanifest?v=2"; document.head.appendChild(l);
+}
+</script>
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
