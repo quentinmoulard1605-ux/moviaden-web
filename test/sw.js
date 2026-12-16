@@ -1,5 +1,5 @@
 // Moviaden : la page et les photos restent disponibles sans internet.
-const V = "mvw-4";
+const V = "mvw-5";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "../icon.svg"];
 
 self.addEventListener("install", (e) => {

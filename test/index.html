@@ -234,7 +234,8 @@ function suiviHTML(id, s) {
 }
 
 /* ---------- Ajouter une séance en scannant son QR code depuis la page (utile sur iPhone : l'appli de l'écran d'accueil a sa propre mémoire) ---------- */
-const addBtn = () => `<button class="add" data-a="scan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg>Ajouter une séance : scanner son QR code</button>`;
+const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const addBtn = () => `<button class="add" data-a="scan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg>Ajouter une séance : ${IOS ? "photo du QR code" : "scanner son QR code"}</button>`;
 let SC = null;
 const loadQR = () => window.jsQR ? Promise.resolve() : new Promise((res, rej) => {const s = document.createElement("script"); s.src = "jsqr.min.js"; s.onload = res; s.onerror = rej; document.head.append(s)});
 function idFrom(text) {
@@ -333,7 +334,6 @@ function showSeance(id, s, offline) {
     ${guideHTML(s)}
     ${suiviHTML(id, s)}
     <div class="warn"><b>Sécurité · arrête-toi si…</b> douleur dans la poitrine, palpitations, malaise ou vertige, essoufflement inhabituel qui ne passe pas au repos, douleur articulaire vive. Respire sans bloquer. Urgence : <b>15</b> ou <b>112</b>. Ces exercices ne remplacent pas un avis médical : en cas de doute, demande conseil à ton médecin ou à ton enseignant APA.</div>
-    ${STANDALONE ? addBtn() : ""}
     ${s.updated ? `<p class="upd">Séance mise à jour le ${new Date(+s.updated).toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"})}.</p>` : ""}`;
   scrollTo(0, 0);
 }
@@ -342,10 +342,11 @@ function showHome() {
   const m = store.all(), L = Object.entries(m).sort((a, b) => (b[1].t || 0) - (a[1].t || 0));
   document.title = "Mes séances · Moviaden";
   if (history.replaceState) history.replaceState(null, "", location.pathname);
-  $("#app").innerHTML = `${topBar()}<h1 style="margin:6px 2px 14px">Mes séances</h1>
-    ${L.length ? `<div class="list">${L.map(([id, e]) => `<button class="it" data-a="open" data-id="${esc(id)}">${tileHTML(e.s)}<div><b>${esc(e.s.obj || e.s.title || "Séance")}</b><span>${esc(format(e.s).t)} · ${(e.s.exos || []).length} exercices${e.done ? ` · faite ${e.done} fois` : ""}</span></div><span class="chev">›</span></button>`).join("")}</div>
-      <p class="note">Ces séances sont gardées sur ce téléphone et marchent sans internet. Elles se mettent à jour quand ton enseignant les modifie.</p>${addBtn()}`
-    : `<div class="msg"><b>Aucune séance gardée</b>Touche le bouton ci-dessous et scanne le QR code de ta fiche Moviaden.</div>${addBtn()}`}`;
+  $("#app").innerHTML = `${topBar()}<h1 style="margin:6px 2px 14px">Mes séances</h1>${addBtn()}
+    ${L.length ? `<div class="list" style="margin-top:14px">${L.map(([id, e]) => `<button class="it" data-a="open" data-id="${esc(id)}">${tileHTML(e.s)}<div><b>${esc(e.s.obj || e.s.title || "Séance")}</b><span>${esc(format(e.s).t)} · ${(e.s.exos || []).length} exercices${e.done ? ` · faite ${e.done} fois` : ""}</span></div><span class="chev">›</span></button>`).join("")}</div>
+      <p class="note">Ces séances sont gardées sur ce téléphone et marchent sans internet. Elles se mettent à jour quand ton enseignant les modifie.</p>`
+    : `<div class="msg"><b>Aucune séance gardée</b>Touche le bouton ci-dessus et ${IOS ? "prends en photo" : "scanne"} le QR code de ta fiche Moviaden.</div>`}
+    <p style="text-align:center;margin-top:18px"><button class="rm" data-a="paste">Coller un lien de séance</button></p>`;
 }
 
 /* Appli ajoutée à l'écran d'accueil : elle s'ouvre sur la séance en cours (l'iPhone y garde ses propres données). */
@@ -561,7 +562,7 @@ document.addEventListener("click", ev => {
   if (a === "home") return showHome();
   if (a === "open") {const e = store.all()[b.dataset.id]; if (e) {history.pushState(null, "", "?s=" + encodeURIComponent(b.dataset.id)); route()} return}
   if (a === "play") return play();
-  if (a === "scan") return scan();
+  if (a === "scan") return IOS ? snap() : scan();
   if (a === "scanx") return stopScan();
   if (a === "snap") return snap();
   if (a === "paste") {const t = prompt("Colle le lien de la séance :"); const id = t && idFrom(t); if (id) found(id); else if (t) toast("Ce lien n'est pas celui d'une séance Moviaden."); return}
@@ -589,8 +590,20 @@ document.addEventListener("click", ev => {
 });
 
 /* ---------- Démarrage ---------- */
+let BOOT = true;
 async function route() {
-  const id = new URLSearchParams(location.search).get("s");
+  let id = new URLSearchParams(location.search).get("s");
+  if (BOOT && STANDALONE) {
+    BOOT = false;
+    // Lancement depuis l'icône : la séance de l'adresse n'est gardée qu'au tout premier lancement, puis on ouvre Mes séances.
+    let first = false; try {first = !localStorage.getItem("mvw-boot"); localStorage.setItem("mvw-boot", "1")} catch (e) {}
+    if (id && first && /^[\w-]{6,200}$/.test(id) && !store.all()[id]) {
+      try {const s = await fetchSeance(id); if (s) {await keepSilently(id, s); toast("Séance ajoutée à Mes séances ✓")}} catch (e) {}
+    }
+    if (id) history.replaceState(null, "", location.pathname);
+    return showHome();
+  }
+  BOOT = false;
   if (!id) return showHome();
   if (!/^[\w-]{6,200}$/.test(id)) return fail("Séance introuvable", "Le lien du QR code est incomplet.");
   const m = store.all(), kept = m[id];
