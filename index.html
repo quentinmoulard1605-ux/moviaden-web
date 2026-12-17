@@ -2,32 +2,48 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Séance · Moviaden</title>
+<meta name="theme-color" content="#f4f7f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1a26" media="(prefers-color-scheme: dark)">
+<title>Moviaden</title>
+<script>
+/* iPhone : pas de manifeste, pour que « Sur l'écran d'accueil » garde l'adresse exacte de la séance (?s=…).
+   Ailleurs (Android) : manifeste pour l'installation. */
+if (!/iphone|ipad|ipod/i.test(navigator.userAgent) && !(navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) {
+  const l = document.createElement("link"); l.rel = "manifest"; l.href = "manifest.webmanifest?v=2"; document.head.appendChild(l);
+}
+</script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Moviaden">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f7f8,#0f1a26);--card:light-dark(#fff,#16263a);--ink:light-dark(#1d2733,#e8eef3);--mute:light-dark(#5d6873,#9fb0c0);--line:light-dark(#dde3e7,#253a52);--navy:light-dark(#1B3454,#cfe0f2);--tint:light-dark(#e8f5f5,#123438);--teal:light-dark(#006f6d,#4fd1c5);--coral:light-dark(#b8392c,#ff8a76)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f8,#0f1a26);--card:light-dark(#fff,#16263a);--ink:light-dark(#1d2733,#e8eef3);--mute:light-dark(#5d6873,#9fb0c0);--line:light-dark(#dde3e7,#253a52);--navy:light-dark(#1B3454,#cfe0f2);--tint:light-dark(#e8f5f5,#123438);--teal:light-dark(#006f6d,#4fd1c5);--tealb:#00797a;--coral:light-dark(#b8392c,#ff8a76)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.app{max-width:640px;margin:0 auto;padding:16px 16px 40px}
-.brand{display:flex;align-items:center;gap:10px;margin:4px 0 16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer}
+.app{max-width:640px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:10px;margin:4px 0 16px}
+.brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0;background:none;border:0;padding:0;color:inherit;text-align:left}
 .brand svg{width:36px;height:36px;flex:none}
 .brand b{font:800 22px/1 system-ui,sans-serif;color:var(--navy);letter-spacing:-.02em}
 .brand span{display:block;font-size:12.5px;color:var(--mute);font-weight:500;margin-top:2px}
+.mine{flex:none;border:1px solid var(--line);background:var(--card);color:var(--navy);border-radius:99px;padding:8px 14px;font-weight:600;font-size:14px}
 .card{background:var(--card);border-radius:20px;padding:18px;box-shadow:0 1px 0 var(--line);margin-bottom:14px}
 .hd{display:flex;gap:14px;align-items:flex-start}
 .tile{flex:none;width:64px;height:64px;border-radius:14px;background:#2f6fd6;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;line-height:1.05}
 .tile small{font-size:10.5px;letter-spacing:.04em}.tile b{font-size:24px}
-.tile.doux{background:#00797a}.tile.modéré{background:#d9483a}.tile.actif{background:#2f6fd6}
+.tile.doux{background:#00797a}.tile.modéré{background:#d9483a}
 h1{font:800 26px/1.15 system-ui,sans-serif;color:var(--navy);margin:0}
 .sub{color:var(--mute);font-size:14.5px;margin-top:4px}
 .fmt{margin-top:14px;background:var(--tint);border-radius:14px;padding:12px 14px;font-size:15px}
 .fmt b{color:var(--teal)}
-.steps3{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;margin-top:12px;font-size:13px}
-.steps3 div{background:var(--bg);border-radius:12px;padding:8px 10px}
-.steps3 div:nth-child(2){background:light-dark(#fdeceb,#3a1f1c)}
-.steps3 b{display:block;color:var(--navy);font-size:13.5px}
+.acts{display:grid;gap:10px;margin-top:14px}
+.go{border:0;border-radius:16px;background:var(--tealb);color:#fff;font-weight:700;font-size:18px;padding:15px}
+.keep{border:1.5px solid var(--navy);border-radius:16px;background:transparent;color:var(--navy);font-weight:700;font-size:16px;padding:12px}
+.keep[aria-pressed=true]{border-color:var(--line);color:var(--teal)}
+.note{font-size:13.5px;color:var(--mute);margin:8px 2px 0}
 h2{font:700 20px/1.2 system-ui,sans-serif;color:var(--navy);margin:22px 2px 10px}
 .ex{background:var(--card);border-radius:18px;margin-bottom:10px;box-shadow:0 1px 0 var(--line);overflow:hidden}
 .ex summary{list-style:none;display:flex;gap:12px;align-items:center;padding:10px;cursor:pointer}
@@ -43,22 +59,96 @@ h2{font:700 20px/1.2 system-ui,sans-serif;color:var(--navy);margin:22px 2px 10px
 .det .big{width:100%;max-height:300px;object-fit:contain;background:#fff;border-radius:14px;border:1px solid var(--line);margin-bottom:10px}
 .det h3{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:12px 0 4px}
 .det ol,.det ul{margin:0;padding-left:20px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.g2{grid-template-columns:1fr}}
+.gd{background:var(--card);border-radius:18px;padding:14px;box-shadow:0 1px 0 var(--line)}
+.gd .ic{display:flex;gap:12px;align-items:center}.gd .ic svg{width:44px;height:44px;flex:none}
+.gd b{color:var(--navy)}.gd small{display:block;color:var(--teal);font-weight:700;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase}
+.gd p{margin:6px 0 0;font-size:14.5px}
+.evo{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14.5px;margin-top:8px}.evo b{color:var(--navy)}
+.evh{font-weight:800;font-size:13px;letter-spacing:.04em;margin-top:4px}.evh.f{color:var(--teal)}.evh.d{color:var(--coral)}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px}.scale div{border-radius:10px;padding:7px 6px;font-size:12px;line-height:1.25;font-weight:700;color:#1B3454}.scale div:nth-child(n+4){color:#fff}
+.suivi{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:8px}.suivi th{background:var(--navy);color:var(--bg);font-weight:700;font-size:13px;padding:7px 6px;text-align:left}.suivi td{border-bottom:1px solid var(--line);padding:8px 6px}
+.eff{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;margin-top:10px}.eff button{border:0;border-radius:10px;height:42px;font-weight:800;font-size:15px;color:#1B3454;padding:0}.eff button:nth-child(n+8){color:#fff}
+.eff button[aria-pressed=true]{outline:3px solid var(--navy);outline-offset:2px}
+.effl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:4px}
 .warn{font-size:13.5px;color:var(--mute);background:var(--card);border-radius:16px;padding:14px;margin-top:18px;box-shadow:0 1px 0 var(--line)}
 .warn b{color:var(--ink)}
 .upd{font-size:12.5px;color:var(--mute);text-align:center;margin-top:14px}
 .msg{text-align:center;padding:40px 10px;color:var(--mute)}
 .msg b{display:block;color:var(--navy);font-size:20px;margin-bottom:6px}
+.list{display:grid;gap:10px}
+.it{display:flex;gap:12px;align-items:center;background:var(--card);border:0;border-radius:18px;padding:12px;box-shadow:0 1px 0 var(--line);text-align:left;color:inherit;width:100%}
+.it .tile{width:52px;height:52px}.it .tile b{font-size:19px}
+.it>div:not(.tile){flex:1;min-width:0}.it b{display:block;color:var(--navy);font-size:17px}.it span{font-size:13.5px;color:var(--mute)}
+.rm{background:none;border:0;color:var(--mute);font-size:13px;text-decoration:underline;padding:6px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14.5px;max-width:92vw;z-index:30;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:1.5px dashed var(--teal);background:transparent;color:var(--teal);border-radius:18px;padding:14px;font-weight:700;font-size:16px;margin-top:12px}
+.scan{position:fixed;inset:0;z-index:25;background:#000;display:flex;flex-direction:column;color:#fff}
+.scan video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.scan .sbar,.scan .sfoot{position:relative;z-index:2}.scan .sfoot{margin-top:auto}
+.scan .sbar{display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 16px 12px;background:rgba(0,0,0,.6)}
+.scan .sbar b{flex:1;font-size:17px}.scan .x{background:#fff}
+.scan .frame{position:absolute;left:50%;top:50%;width:min(64vw,280px);aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:20px;box-shadow:0 0 0 9999px rgba(0,0,0,.35);pointer-events:none}
+.scan .sfoot{padding:14px 16px max(16px,env(safe-area-inset-bottom));background:rgba(0,0,0,.6);font-size:14.5px;text-align:center}
+.scan .sfoot button{margin-top:10px;background:none;border:1px solid #fff;color:#fff;border-radius:12px;padding:8px 14px}
+dialog.how{border:0;border-radius:20px;padding:20px;max-width:420px;background:var(--card);color:var(--ink)}
+dialog.how::backdrop{background:rgba(15,26,38,.45)}
+dialog.how h3{margin:0 0 8px;color:var(--navy);font-size:19px}
+dialog.how ol{padding-left:20px;margin:8px 0 14px}
+dialog.how button{width:100%}
+
+/* ---------- Lecteur de séance (même style que l'appli) ---------- */
+.pl{position:fixed;inset:0;z-index:20;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));--ph:#00797a;--phbg:light-dark(#e1f3f3,#123438);--phink:var(--teal)}
+.pl[data-ph=rest]{--ph:#d9483a;--phbg:light-dark(#fdeceb,#3a1f1c);--phink:var(--coral)}
+.pl[data-ph=prep]{--ph:light-dark(#1B3454,#5b7ea8);--phbg:light-dark(#e6ebf1,#1e2f45);--phink:var(--navy)}
+.ptop{display:flex;align-items:center;gap:10px}
+.pill{font:600 16px/1.2 system-ui,sans-serif;background:var(--phbg);color:var(--phink);padding:6px 14px;border-radius:99px}
+.where{flex:1;color:var(--mute);font-size:14px}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--navy);font-size:22px;line-height:1}
+.bar{height:6px;border-radius:9px;background:var(--line);margin:10px 0 4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ph);transition:width .3s}
+.pm{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:18px;width:min(100%,420px);aspect-ratio:4/3;max-height:34vh;overflow:hidden;display:grid;place-items:center}
+.pcard img{width:100%;height:100%;object-fit:contain}
+.pname{font:800 clamp(22px,6vw,34px)/1.15 system-ui,sans-serif;color:var(--navy);margin:0}
+.pside{color:var(--phink);font-weight:700}
+.ring{position:relative;width:clamp(140px,40vw,230px);aspect-ratio:1;display:grid;place-items:center;container-type:inline-size}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring .r0{fill:none;stroke:var(--line);stroke-width:8}
+.ring .r1{fill:none;stroke:var(--ph);stroke-width:8;stroke-linecap:round;stroke-dasharray:100 100;transition:stroke-dashoffset .3s linear}
+.time{position:relative;font:800 34cqw/1 system-ui,sans-serif;color:var(--navy);font-variant-numeric:tabular-nums}.time.long{font-size:24cqw}
+.reps{font:800 clamp(40px,12vw,64px)/1 system-ui,sans-serif;color:var(--navy)}
+.next{color:var(--mute);font-size:15px}.next b{color:var(--navy)}
+.ctl{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:8px}
+.ctl button{border:1px solid var(--line);background:var(--card);color:var(--navy);border-radius:16px;min-width:64px;height:56px;font-size:20px;font-weight:700;padding:0 14px}
+.ctl .pp{background:var(--ph);color:#fff;border:0;min-width:120px;font-size:18px}
+.done{border:0;background:var(--ph);color:#fff;border-radius:16px;font-weight:700;font-size:20px;padding:16px 28px}
+.token{width:110px;height:150px;border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px rgba(20,40,60,.14);display:grid;place-items:center;font:800 40px/1 system-ui;color:#1B3454}
+.token.red{color:#d9483a}.token.die{width:110px;height:110px;font-size:56px}
+.rep{background:var(--card);border-radius:20px;padding:18px;width:min(100%,480px);text-align:left;box-shadow:0 1px 0 var(--line)}
+.rep h2{margin:0 0 4px;text-align:center}.rep p{text-align:center;color:var(--mute);margin:0 0 12px}
+.rep dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}.rep dl div{background:var(--tint);border-radius:12px;padding:8px 10px;text-align:center}
+.rep dt{font-size:13px;color:var(--mute)}.rep dd{margin:0;font:800 22px/1.2 system-ui;color:var(--navy)}
+.rep ul{margin:12px 0 0;padding-left:20px;font-size:14.5px}
+@media (prefers-reduced-motion:reduce){.ring .r1,.bar i{transition:none}}
+@media (max-height:600px){.pcard{max-height:26vh}.ring{width:120px}}
 </style>
 </head>
 <body>
-<main class="app" id="app"><div class="msg">Chargement de la séance…</div></main>
+<main class="app" id="app"><div class="msg">Chargement…</div></main>
 <script>
-/* Page ouverte par le QR code d'une fiche Moviaden : lit la séance publiée (toujours la dernière version). */
+/* Moviaden — page ouverte par le QR code d'une fiche : séance à jour, chrono, séances gardées sur le téléphone (même hors connexion). */
 const CFG = {projectId: "moviaden-2cb05", apiKey: "AIzaSyDiD_K_o4doT3UNMVQImBZIPDpmFb9050E"};
+const KEY = "mvw-seances", LAST = "mvw-last";
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const LOGO = '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#00A4A6"/><path d="M8 29V13l8 10 8-10v16" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="31" cy="11.5" r="3.3" fill="#FF7A59"/><path d="M34.25 11.9C34.3 15.6 32.6 18.4 29.6 20.1Q28.9 20.4 28.6 19.8Q28.4 19.3 28.9 18.9C30.4 17.7 31.3 16.3 31.5 14.8Z" fill="#FF7A59"/></svg>';
-const brand = `<div class="brand">${LOGO}<div><b>Moviaden</b><span>Chacun son mouv’.</span></div></div>`;
+const store = {
+  all() {try {return JSON.parse(localStorage.getItem(KEY) || "{}") || {}} catch (e) {return {}}},
+  put(m) {try {localStorage.setItem(KEY, JSON.stringify(m)); return true} catch (e) {return false}},
+};
+const imgUrl = p => p ? String(p).replace(/^\.?\//, "") : "";
+function toast(t) {const o = document.createElement("div"); o.className = "toast"; o.textContent = t; document.body.append(o); setTimeout(() => o.remove(), 3200)}
 
 /* Valeurs Firestore (API REST) → objets JavaScript */
 function val(v) {
@@ -70,61 +160,494 @@ function val(v) {
   if ("nullValue" in v) return null;
   if ("arrayValue" in v) return (v.arrayValue.values || []).map(val);
   if ("mapValue" in v) return obj(v.mapValue.fields || {});
-  if ("timestampValue" in v) return v.timestampValue;
   return null;
 }
 const obj = f => Object.fromEntries(Object.entries(f).map(([k, v]) => [k, val(v)]));
-
-const mmss = s => s >= 60 ? `${Math.floor(s / 60)} min${s % 60 ? " " + (s % 60) + " s" : ""}` : `${s} s`;
-function format(s) {
-  const r = +s.rounds || 0, w = +s.work || 0, re = +s.rest || 0, p = +s.pause || 0;
-  if (s.game === "de" || s.dice) return {t: "Jeu de dé", d: `${s.draws ? s.draws + " lancers · " : ""}lance le dé : le chiffre donne l'exercice.`};
-  if (s.game === "cartes") return {t: "Jeu de cartes", d: `${s.draws ? s.draws + " cartes · " : ""}la couleur donne l'exercice, la valeur le nombre de répétitions.`};
-  if (s.fmt === "tabata") return {t: "Tabata", d: `${r || 8} × ${w || 20} s d'effort / ${re || 10} s de récup par exercice${p ? ` · ${mmss(p)} entre les exercices` : ""}.`};
-  if (s.fmt === "serie") return {t: `Séries · ${r || 3} séries`, d: `Toutes les séries d'un exercice avant le suivant${re ? ` · ${mmss(re)} de récup entre les séries` : ""}${p ? ` · ${mmss(p)} entre les exercices` : ""}.`};
-  return {t: `Circuit × ${r || 3} tours`, d: `${w ? w + " s d'effort" : ""}${re ? " · " + re + " s de récup" : ""}${p ? ` · ${mmss(p)} entre les tours` : ""}.`};
+async function fetchSeance(id) {
+  const r = await fetch(`https://firestore.googleapis.com/v1/projects/${CFG.projectId}/databases/(default)/documents/partages/${encodeURIComponent(id)}?key=${CFG.apiKey}`, {cache: "no-store"});
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error(r.status);
+  const s = obj((await r.json()).fields || {});
+  /* Lien partagé valable 6 mois après le dernier partage par l'enseignant : au-delà, la séance n'est plus ouverte. */
+  if (+s.exp && +s.exp < Date.now()) return null;
+  return s;
 }
-const list = (a, tag) => a && a.length ? `<${tag}>${a.map(x => `<li>${esc(x)}</li>`).join("")}</${tag}>` : "";
 
-function render(s) {
-  const f = format(s), tile = String(s.tile || "").toLowerCase();
+/* ---------- Format de la séance ---------- */
+const GAME = s => s.game === "cartes" ? "cartes" : (s.game === "de" || s.dice) ? "de" : "";
+const mmss = s => s >= 60 ? `${Math.floor(s / 60)} min${s % 60 ? " " + (s % 60) + " s" : ""}` : `${s} s`;
+const rounds = s => Math.max(1, Math.trunc(+s.rounds || (s.fmt === "tabata" ? 8 : 3)));
+function secs(dose, s) {
+  const d = String(dose || "").toLowerCase();
+  if (/(\d+)\s*(x|×|rép|rep)|(x|×)\s*\d+/.test(d)) return null;
+  const m = d.match(/(\d+)\s*min/), sc = d.match(/(\d+)\s*s\b/);
+  if (m) return +m[1] * 60 + (sc ? +sc[1] : 0);
+  if (sc) return +sc[1];
+  return +s.work || 30;
+}
+const side = e => /c[oô]t[eé]|(?:par|chaque|\/)\s*(?:jambe|bras)/i.test(e.dose || "") || /^(Gainage latéral|Planche de Copenhague|Équilibre sur une jambe|Équilibre genou levé|Équilibre jambe en arrière|Guerrier I|Posture de l'arbre|Chaise au mur sur une jambe|Gainage ventral pied levé|Écrasement de ballon sous le genou)/i.test(e.name || "");
+const twoSides = (e, s) => !GAME(s) && (s.fmt === "tabata" || !/(\d+)\s*(x|×|rép|rep)|(x|×)\s*\d+/i.test(e.dose || "")) && side(e);
+const restOf = v => v != null && /^\d{1,3}$/.test(String(v)) && +v <= 600 ? +v : null;
+function format(s) {
+  const r = rounds(s), w = +s.work || 0, re = +s.rest || 0, p = +s.pause || 0, G = GAME(s);
+  if (G === "de") return {t: "Jeu de dé", d: `${s.draws ? s.draws + " lancers · " : ""}lance le dé : le chiffre donne l'exercice.`};
+  if (G === "cartes") return {t: "Jeu de cartes", d: "La couleur donne l'exercice, la valeur le nombre de répétitions. Joker : 2 min de repos."};
+  if (s.fmt === "tabata") return {t: "Tabata", d: `${r} × ${w || 20} s d'effort / ${re || 10} s de récup par exercice${p ? ` · ${mmss(p)} entre les exercices` : ""}.`};
+  if (s.fmt === "serie") return {t: `Séries · ${r} séries`, d: `Toutes les séries d'un exercice avant le suivant${re ? ` · ${mmss(re)} de récup` : ""}${p ? ` · ${mmss(p)} entre les exercices` : ""}.`};
+  return {t: `Circuit × ${r} tours`, d: `${w ? w + " s d'effort" : ""}${re ? " · " + re + " s de récup" : ""}${p ? ` · ${mmss(p)} entre les tours` : ""}.`};
+}
+const tileHTML = s => s.tile ? `<div class="tile ${esc(String(s.tile).toLowerCase())}"><small>${esc(s.tile)}</small><b>${esc(s.disp || "")}</b></div>` : "";
+const list = (a, tag) => a && a.length ? `<${tag}>${a.map(x => `<li>${esc(x)}</li>`).join("")}</${tag}>` : "";
+const doseOf = (e, s) => GAME(s) === "cartes" ? "" : e.dose ? String(e.dose).replace(/^\s*x\s*/i, "× ") : (s.fmt === "tabata" ? (+s.work || 20) + " s" : (+s.work || 30) + " s");
+
+/* ---------- Guide de séance (même contenu que la page 2 de la fiche) ---------- */
+const PIC = ['<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#00A4A6"/><path d="M32 14a18 18 0 1 1-15.6 9" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M13 13l3.6 10.4L27 20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="32" r="5" fill="#FF7A59"/></svg>',
+  '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#00A4A6"/><path d="M14 24c4-4 8-4 12 0s8 4 12 0 8-4 12 0M14 34c4-4 8-4 12 0s8 4 12 0 8-4 12 0M14 44c4-4 8-4 12 0s8 4 12 0 8-4 12 0" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></svg>'];
+const SCALE = [["0 à 2", "Très facile", "#A2CED7"], ["3 à 4", "Facile", "#69BEB1"], ["5 à 6", "Difficile", "#FFBD74"], ["7 à 8", "Très difficile", "#C84932"], ["9 à 10", "Maximal", "#992524"]];
+const effCol = n => SCALE[n <= 2 ? 0 : n <= 4 ? 1 : n <= 6 ? 2 : n <= 8 ? 3 : 4][2];
+function rule(s) {
+  const G = GAME(s);
+  if (G === "cartes") return "Cœur, pique, trèfle et carreau indiquent le mouvement, la valeur le nombre de répétitions. Après un joker, 2 minutes de repos.";
+  if (G === "de") return "Fais l'exercice correspondant à chaque lancer. Si le même chiffre sort trois fois de suite, relance le dé.";
+  if (s.fmt === "tabata") return "Finis les intervalles d'un exercice avant de passer au suivant. Repère d'effort : 6 à 7 sur 10.";
+  if (s.fmt === "serie") return "Fais toutes les séries d'un exercice avant de passer au suivant. Repère d'effort : 5 à 6 sur 10.";
+  return "Suis les exercices dans l'ordre et reprends au premier à chaque tour. Repère d'effort : 5 à 6 sur 10.";
+}
+function guideHTML(s) {
+  const evo = (h, c, L) => `<div><div class="evh ${c}">${h}</div><div class="evo">${L.map(([k, v]) => `<b>${k}</b><span>${v}</span>`).join("")}</div></div>`;
+  return `<h2>Guide de séance</h2>
+    <div class="g2"><div class="gd"><div class="ic">${PIC[0]}<div><small>Échauffement · 5 min</small><b>Mobilité articulaire</b></div></div><p>Mobilise doucement toutes les articulations, de la tête aux pieds.</p></div>
+      <div class="gd"><div class="ic">${PIC[1]}<div><small>Retour au calme · 5 min</small><b>Étirements et relaxation</b></div></div><p>Reviens au calme à ton rythme, sans forcer, en respirant.</p></div></div>
+    <div class="gd" style="margin-top:10px"><small>${esc(format(s).t)}</small><p style="margin-top:2px">${esc(rule(s))}</p></div>
+    <div class="gd" style="margin-top:10px"><small>Faire évoluer la séance · un seul changement à la fois</small>
+      <div class="g2" style="margin-top:6px">${evo("PLUS FACILE", "f", [["Effort", "Réduire la durée"], ["Récupération", "Allonger la pause"], ["Amplitude", "Réduire le mouvement"], ["Appui", "Ajouter un appui"]])}${evo("PLUS DIFFICILE", "d", [["Effort", "Allonger la durée"], ["Récupération", "Raccourcir la pause"], ["Amplitude", "Augmenter le mouvement"], ["Appui", "Réduire l'appui"]])}</div></div>
+    <div class="gd" style="margin-top:10px"><small>Mon effort sur 10</small><div class="scale">${SCALE.map(([n, t, c]) => `<div style="background:${c}">${n}<br>${t}</div>`).join("")}</div>
+      <p style="font-size:13.5px;color:var(--mute)">Quand la séance te paraît facile (3 à 4) deux fois de suite, demande à ton enseignant de passer au niveau supérieur.</p></div>`;
+}
+
+/* ---------- Mon suivi : tenu automatiquement sur le téléphone ---------- */
+const SK = "mvw-suivi";
+const suivi = {all() {try {return JSON.parse(localStorage.getItem(SK) || "{}") || {}} catch (e) {return {}}}, get(id) {return this.all()[id] || []},
+  add(id, e) {const m = this.all(); (m[id] = m[id] || []).unshift(e); m[id] = m[id].slice(0, 60); try {localStorage.setItem(SK, JSON.stringify(m))} catch (x) {}},
+  set(id, i, k, v) {const m = this.all(); if (m[id] && m[id][i]) {m[id][i][k] = v; try {localStorage.setItem(SK, JSON.stringify(m))} catch (x) {}}}};
+function suiviHTML(id, s) {
+  const L = suivi.get(id).slice(0, 10);
+  return `<h2>Mon suivi</h2><div class="gd">${L.length ? `<table class="suivi"><thead><tr><th>Date</th><th>Fait</th><th>Effort /10</th></tr></thead><tbody>${L.map(e => `<tr><td>${new Date(e.d).toLocaleDateString("fr-FR", {day: "numeric", month: "short"})}</td><td>${esc(e.fait)}</td><td>${e.effort == null ? "—" : `<b style="display:inline-block;min-width:30px;text-align:center;border-radius:8px;padding:1px 6px;background:${effCol(e.effort)};color:${e.effort > 6 ? "#fff" : "#1B3454"}">${e.effort}</b>`}</td></tr>`).join("")}</tbody></table>`
+    : `<p style="margin:0">Après chaque séance, ton suivi s'affiche ici : la date, ce que tu as fait et ton effort sur 10.</p>`}</div>`;
+}
+
+/* ---------- Ajouter une séance en scannant son QR code depuis la page (utile sur iPhone : l'appli de l'écran d'accueil a sa propre mémoire) ---------- */
+const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const addBtn = () => `<button class="add" data-a="scan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg>Ajouter une séance : ${IOS ? "photo du QR code" : "scanner son QR code"}</button>`;
+let SC = null;
+const loadQR = () => window.jsQR ? Promise.resolve() : new Promise((res, rej) => {const s = document.createElement("script"); s.src = "jsqr.min.js"; s.onload = res; s.onerror = rej; document.head.append(s)});
+function idFrom(text) {
+  try {const u = new URL(String(text).trim()); if (!/moviaden-web/.test(u.pathname)) return ""; const id = u.searchParams.get("s"); return id && /^[\w-]{6,200}$/.test(id) ? id : ""} catch (e) {return ""}
+}
+async function scan() {
+  stopScan();
+  const o = document.createElement("div"); o.className = "scan";
+  o.innerHTML = `<div class="sbar"><b>Scanne le QR code de ta fiche</b><button class="x" data-a="scanx" aria-label="Fermer">×</button></div><video playsinline webkit-playsinline muted autoplay></video><div class="frame"></div><div class="sfoot" id="sfoot"><span>Place le QR code dans le cadre.</span><br><button data-a="snap">Prendre le QR en photo</button> <button data-a="paste">Coller un lien</button></div>`;
+  document.body.append(o); document.body.style.overflow = "hidden";
+  SC = {o, stream: null, t: 0};
+  try {
+    await loadQR();
+    SC.stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: "environment"}, audio: false});
+    const v = o.querySelector("video"); v.muted = true; v.setAttribute("playsinline", ""); v.srcObject = SC.stream;
+    try {await v.play()} catch (e) {}
+    setTimeout(() => {if (SC && !v.videoWidth) $("#sfoot span").textContent = "L'image ne s'affiche pas ? Prends le QR code en photo :"}, 2500);
+    const c = document.createElement("canvas"), g = c.getContext("2d", {willReadFrequently: true});
+    const loop = () => {
+      if (!SC) return;
+      if (v.videoWidth) {
+        const k = Math.min(1, 720 / Math.max(v.videoWidth, v.videoHeight)); c.width = v.videoWidth * k; c.height = v.videoHeight * k;
+        g.drawImage(v, 0, 0, c.width, c.height);
+        const r = jsQR(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height, {inversionAttempts: "dontInvert"});
+        if (r && r.data) {const id = idFrom(r.data); if (id) return found(id); $("#sfoot span").textContent = "Ce QR code n'est pas celui d'une fiche Moviaden."}
+      }
+      SC.t = setTimeout(loop, 220);
+    };
+    loop();
+  } catch (e) {
+    $("#sfoot").innerHTML = `<span>Impossible d'afficher l'appareil photo${e && e.name === "NotAllowedError" ? " (autorisation refusée)" : ""}. Prends le QR code en photo :</span><br><button data-a="snap">Prendre le QR en photo</button> <button data-a="paste">Coller un lien</button>`;
+  }
+}
+function stopScan() {if (!SC) return; clearTimeout(SC.t); if (SC.stream) SC.stream.getTracks().forEach(t => t.stop()); SC.o.remove(); document.body.style.overflow = ""; SC = null}
+function found(id) {
+  stopScan(); try {navigator.vibrate && navigator.vibrate(60)} catch (e) {}
+  history.pushState(null, "", "?s=" + encodeURIComponent(id)); ADDING = id; route();
+}
+let ADDING = "";
+/* Solution de secours : photo du QR code avec l'appareil photo du téléphone, puis lecture de l'image. */
+async function snap() {
+  const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.setAttribute("capture", "environment");
+  inp.onchange = async () => {
+    const file = inp.files && inp.files[0]; if (!file) return;
+    try {
+      await loadQR();
+      const bmp = await new Promise((res, rej) => {const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(file)});
+      for (const size of [1200, 800, 1600]) {
+        const k = Math.min(1, size / Math.max(bmp.naturalWidth, bmp.naturalHeight)), c = document.createElement("canvas");
+        c.width = Math.round(bmp.naturalWidth * k); c.height = Math.round(bmp.naturalHeight * k);
+        const g = c.getContext("2d"); g.drawImage(bmp, 0, 0, c.width, c.height);
+        const r = jsQR(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+        const id = r && idFrom(r.data); if (id) return found(id);
+      }
+      toast("QR code non reconnu : reprends la photo plus près, bien à plat.");
+    } catch (e) {toast("Lecture de la photo impossible.")}
+  };
+  inp.click();
+}
+
+/* ---------- Fiche PDF à imprimer, fabriquée sur ce téléphone (même mise en page que l'appli, sans QR code) ---------- */
+const loadJs = src => new Promise((ok, ko) => {const t = document.createElement("script"); t.src = src; t.onload = ok; t.onerror = () => ko(new Error(src)); document.head.append(t)});
+let pdfLibs = null;
+async function pdf() {
+  if (!CUR) return;
+  const b = $("#pdfb"), lab = b ? b.textContent : "";
+  if (b) {b.disabled = true; b.textContent = "Préparation de la fiche…"}
+  try {
+    pdfLibs = pdfLibs || (async () => {await loadJs("pdf-shim.js"); await loadJs("fiche.js")})();
+    await pdfLibs;
+    const s = CUR.s, G = GAME(s);
+    const fs = {...s, game: G || "", dice: G === "de", mat: s.mat || "",
+      exos: (s.exos || []).map(e => ({x: {name: e.name, zone: e.zone || "", static: !!e.static, move: e.move || "", dep: e.dep || "", cues: e.cues || [], steps: e.steps || [], prep: e.prep || "", levels: [["", ""], ["", ""], ["", ""]]},
+        img: imgUrl(e.img), dose: e.dose || "", restAfter: e.restAfter, easy: e.easy || "", hard: e.hard || ""}))};
+    const bytes = await FICHE.pdf(fs, "", true, false, true);
+    const blob = new Blob([bytes], {type: "application/pdf"}), url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = ("Fiche - " + (s.obj || "séance") + ".pdf").replace(/[\\/:*?"<>|]/g, "-");
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+    toast("Fiche prête : ouvre-la pour l'imprimer ou l'envoyer.");
+  } catch (e) {console.warn(e); toast(navigator.onLine ? "La fiche n'a pas pu être créée, réessaie." : "Il faut internet la première fois pour créer la fiche.")}
+  if (b) {b.disabled = false; b.textContent = lab}
+}
+
+/* ---------- Écrans ---------- */
+let CUR = null; // {id, s}
+function topBar() {
+  const n = Object.keys(store.all()).length;
+  return `<div class="top"><button class="brand" data-a="home" aria-label="Mes séances">${LOGO}<div><b>Moviaden</b><span>Chacun son mouv’.</span></div></button>${n ? `<button class="mine" data-a="home">Mes séances · ${n}</button>` : ""}</div>`;
+}
+function fail(t, d) {$("#app").innerHTML = `${topBar()}<div class="msg"><b>${esc(t)}</b>${esc(d)}</div>`}
+
+function showSeance(id, s, offline) {
+  CUR = {id, s};
+  if ((STANDALONE || ADDING === id) && !store.all()[id]) {keepSilently(id, s); if (ADDING === id) toast("Séance ajoutée à Mes séances ✓"); ADDING = ""}
+  const f = format(s), kept = !!store.all()[id], G = GAME(s);
   document.title = `${s.obj || "Séance"} · Moviaden`;
+  try {localStorage.setItem(LAST, id)} catch (e) {}
   const exos = (s.exos || []).map((e, i) => {
-    const img = e.img ? `<img src="${esc(e.img)}" alt="" loading="lazy">` : "";
-    const dose = e.dose || (s.game === "cartes" ? "" : s.work ? s.work + " s" : "");
-    return `<details class="ex"><summary><span class="num">${s.game === "cartes" ? ["♥", "♠", "♣", "♦"][i] || i + 1 : i + 1}</span><div class="ph${img ? "" : " none"}">${img || "Sans photo"}</div>
+    const src = imgUrl(e.img), img = src ? `<img src="${esc(src)}" alt="" loading="lazy">` : "", dose = doseOf(e, s);
+    return `<details class="ex"><summary><span class="num">${G === "cartes" ? ["♥", "♠", "♣", "♦"][i] || i + 1 : i + 1}</span><div class="ph${img ? "" : " none"}">${img || "Sans photo"}</div>
       <div class="nm"><b>${esc(e.name)}</b>${dose ? `<span class="dose">${esc(dose)}</span>` : ""}</div><span class="chev" aria-hidden="true">›</span></summary>
-      <div class="det">${img ? `<img class="big" src="${esc(e.img)}" alt="${esc(e.name)}">` : ""}
+      <div class="det">${img ? `<img class="big" src="${esc(src)}" alt="${esc(e.name)}">` : ""}
         ${e.dep ? `<h3>Position de départ</h3><p style="margin:0">${esc(e.dep)}</p>` : ""}
         ${e.steps && e.steps.length ? `<h3>Mouvement</h3>${list(e.steps, "ol")}` : e.move ? `<h3>Mouvement</h3><p style="margin:0">${esc(e.move)}</p>` : ""}
         ${e.cues && e.cues.length ? `<h3>Points clés</h3>${list(e.cues, "ul")}` : ""}
       </div></details>`;
   }).join("");
-  $("#app").innerHTML = `${brand}
-    <section class="card"><div class="hd">${s.tile ? `<div class="tile ${esc(tile)}"><small>${esc(s.tile)}</small><b>${esc(s.disp || "")}</b></div>` : ""}
+  const last = kept && store.all()[id].done ? store.all()[id].done : 0;
+  $("#app").innerHTML = `${topBar()}
+    <section class="card"><div class="hd">${tileHTML(s)}
       <div><h1>${esc(s.obj || s.title || "Séance")}</h1><div class="sub">${esc(s.title || "")}${s.duration ? ` · ${esc(s.duration)} min` : ""}</div>
       ${s.mat ? `<div class="sub">Matériel : <b>${esc(s.mat)}</b></div>` : ""}</div></div>
       <div class="fmt"><b>${esc(f.t)}</b><br>${esc(f.d)}</div>
-      <div class="steps3"><div><b>Échauffement</b>5 min de mobilité</div><div><b>${esc(f.t)}</b>${s.exos ? s.exos.length : 0} exercices</div><div><b>Retour au calme</b>5 min d'étirements</div></div>
+      <div class="acts"><button class="go" data-a="play">▶ Lancer la séance</button>
+        <button class="keep" data-a="keep" aria-pressed="${kept}">${kept ? "✓ Séance gardée sur ce téléphone" : "Garder cette séance"}</button>
+        <button class="keep" data-a="pdf" id="pdfb">Télécharger la fiche à imprimer (PDF)</button></div>
+      <p class="note">${offline ? "Hors connexion : dernière version gardée sur ce téléphone." : kept ? `Elle reste disponible même sans internet${last ? ` · faite ${last} fois` : ""}.` : "Pour la retrouver plus tard, même sans internet."} Commence par 5 min d'échauffement, termine par 5 min d'étirements.</p>
     </section>
     <h2>Les ${(s.exos || []).length} exercices</h2>${exos}
-    <div class="warn"><b>Avant de commencer.</b> Ces exercices ne remplacent pas un avis médical. Va à ton rythme, respire normalement et arrête en cas de douleur, de malaise ou d'essoufflement inhabituel. En cas de doute, demande conseil à ton médecin ou à ton enseignant APA.</div>
+    ${guideHTML(s)}
+    ${suiviHTML(id, s)}
+    <div class="warn"><b>Sécurité · arrête-toi si…</b> douleur dans la poitrine, palpitations, malaise ou vertige, essoufflement inhabituel qui ne passe pas au repos, douleur articulaire vive. Respire sans bloquer. Urgence : <b>15</b> ou <b>112</b>. Ces exercices ne remplacent pas un avis médical : en cas de doute, demande conseil à ton médecin ou à ton enseignant APA.</div>
     ${s.updated ? `<p class="upd">Séance mise à jour le ${new Date(+s.updated).toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"})}.</p>` : ""}`;
+  scrollTo(0, 0);
 }
-function fail(t, d) {$("#app").innerHTML = `${brand}<div class="msg"><b>${esc(t)}</b>${esc(d)}</div>`}
+function showHome() {
+  CUR = null;
+  const m = store.all(), L = Object.entries(m).sort((a, b) => (b[1].t || 0) - (a[1].t || 0));
+  document.title = "Mes séances · Moviaden";
+  if (history.replaceState) history.replaceState(null, "", location.pathname);
+  $("#app").innerHTML = `${topBar()}<h1 style="margin:6px 2px 14px">Mes séances</h1>${addBtn()}
+    ${L.length ? `<div class="list" style="margin-top:14px">${L.map(([id, e]) => `<button class="it" data-a="open" data-id="${esc(id)}">${tileHTML(e.s)}<div><b>${esc(e.s.obj || e.s.title || "Séance")}</b><span>${esc(format(e.s).t)} · ${(e.s.exos || []).length} exercices${e.done ? ` · faite ${e.done} fois` : ""}</span></div><span class="chev">›</span></button>`).join("")}</div>
+      <p class="note">Ces séances sont gardées sur ce téléphone et marchent sans internet. Elles se mettent à jour quand ton enseignant les modifie.</p>`
+    : `<div class="msg"><b>Aucune séance gardée</b>Touche le bouton ci-dessus et ${IOS ? "prends en photo" : "scanne"} le QR code de ta fiche Moviaden.</div>`}
+    <p style="text-align:center;margin-top:18px"><button class="rm" data-a="paste">Coller un lien de séance</button></p>`;
+}
 
-(async () => {
-  const id = new URLSearchParams(location.search).get("s");
-  if (!id || !/^[\w-]{6,200}$/.test(id)) return fail("Séance introuvable", "Le lien du QR code est incomplet.");
-  try {
-    const r = await fetch(`https://firestore.googleapis.com/v1/projects/${CFG.projectId}/databases/(default)/documents/partages/${encodeURIComponent(id)}?key=${CFG.apiKey}`);
-    if (r.status === 404) return fail("Séance introuvable", "Elle a peut-être été supprimée par ton enseignant.");
-    if (!r.ok) throw new Error(r.status);
-    render(obj((await r.json()).fields || {}));
-  } catch (e) {
-    fail("Séance indisponible", "Vérifie ta connexion internet puis recharge la page.");
+/* Appli ajoutée à l'écran d'accueil : elle s'ouvre sur la séance en cours (l'iPhone y garde ses propres données). */
+const STANDALONE = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+/* Le manifeste n'a pas d'adresse de départ : l'icône ajoutée à l'écran d'accueil rouvre la page de la séance (adresse avec ?s=…). */
+async function keepSilently(id, s) {
+  const m = store.all(); if (m[id]) return;
+  m[id] = {s, t: Date.now(), done: 0}; store.put(m);
+  try {const c = await caches.open("mvw-img"); await c.addAll((s.exos || []).map(e => imgUrl(e.img)).filter(Boolean))} catch (e) {}
+}
+
+/* Garder : séance + photos dans le téléphone, puis proposer l'ajout à l'écran d'accueil */
+let installEv = null;
+addEventListener("beforeinstallprompt", e => {e.preventDefault(); installEv = e});
+async function keep() {
+  if (!CUR) return;
+  const m = store.all(), was = m[CUR.id];
+  if (was) {
+    if (!confirm("Retirer cette séance de ce téléphone ?")) return;
+    delete m[CUR.id]; store.put(m); showSeance(CUR.id, CUR.s); toast("Séance retirée."); return;
   }
-})();
+  m[CUR.id] = {s: CUR.s, t: Date.now(), done: 0};
+  if (!store.put(m)) return toast("Plus de place sur ce téléphone.");
+  try {const c = await caches.open("mvw-img"); await c.addAll((CUR.s.exos || []).map(e => imgUrl(e.img)).filter(Boolean))} catch (e) {}
+  showSeance(CUR.id, CUR.s);
+  if (STANDALONE) return toast("Séance gardée.");
+  if (installEv) {installEv.prompt(); try {await installEv.userChoice} catch (e) {} installEv = null; return}
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const d = document.createElement("dialog"); d.className = "how";
+  d.innerHTML = `<h3>Séance gardée ✓</h3><p style="margin:0">Pour la retrouver d'un geste, ajoute Moviaden à ton écran d'accueil :</p>
+    <ol>${ios ? "<li>Touche le bouton <b>Partager</b> de Safari (carré avec une flèche).</li><li>Choisis <b>Sur l'écran d'accueil</b>.</li></ol><p style=\"margin:0 0 12px;font-size:14px;color:var(--mute)\">Tu as déjà Moviaden sur ton écran d'accueil ? Ouvre-la et touche <b>Ajouter une séance</b> pour scanner ce QR code : sur iPhone, l'appli a sa propre mémoire.</p><ol style=\"display:none\">" : "<li>Touche le menu <b>⋮</b> du navigateur.</li><li>Choisis <b>Ajouter à l'écran d'accueil</b> ou <b>Installer l'application</b>.</li>"}</ol>
+    <button class="go" type="button">J'ai compris</button>`;
+  document.body.append(d); d.querySelector("button").onclick = () => {d.close(); d.remove()}; d.showModal();
+}
+
+/* ---------- Lecteur ---------- */
+let P = null, tick = null, wake = null, actx = null;
+function beep(long) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime, d = long ? .5 : .14;
+    o.frequency.value = long ? 1046 : 784; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.5, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d + .05);
+  } catch (e) {}
+  try {navigator.vibrate && navigator.vibrate(long ? 400 : 90)} catch (e) {}
+}
+async function awake(on) {try {if (on && navigator.wakeLock) wake = await navigator.wakeLock.request("screen"); else if (!on && wake) {await wake.release(); wake = null}} catch (e) {}}
+document.addEventListener("visibilitychange", () => {if (P && !document.hidden) awake(true)});
+
+function plan(s) {
+  const R = rounds(s), tab = s.fmt === "tabata", by = tab || s.fmt === "serie", rest = restOf(s.rest) ?? (tab ? 10 : 30), n = (s.exos || []).length, L = [{k: "prep", t: 10}];
+  for (let j = 0; j < n * R; j++) {
+    const i = by ? Math.floor(j / R) : j % n, r = by ? j % R : Math.floor(j / n), e = s.exos[i];
+    const two = twoSides(e, s), t = tab ? (+s.work || 20) : secs(e.dose, s);
+    L.push({k: "work", i, r, t, side: two ? (tab && r % 2 ? "Gauche" : "Droite") : ""});
+    if (two && !tab) L.push({k: "switch", i, r, t: 5}, {k: "work", i, r, t, side: "Gauche"});
+    if (j + 1 < n * R) {
+      const last = by ? r === R - 1 : i === n - 1, wait = last ? (+s.pause || (tab ? 120 : 90)) : by ? rest : (restOf(e.restAfter) ?? restOf(s.rest) ?? 30);
+      if (wait > 0) L.push({k: last ? "pause" : "rest", i, r, t: wait});
+    }
+  }
+  L.push({k: "end"});
+  return L;
+}
+function play() {
+  if (!CUR) return;
+  const s = CUR.s, G = GAME(s);
+  P = {s, G, paused: false, t0: Date.now(), work: 0, done: 0, skip: 0, rec: {}};
+  if (G) Object.assign(P, {mode: "game", n: 0, total: G === "cartes" ? 54 : (+s.draws || 30), deck: [], ph: "draw", last: []});
+  else Object.assign(P, {mode: "circuit", L: plan(s), p: 0});
+  const o = document.createElement("div"); o.className = "pl"; o.id = "pl"; document.body.append(o); document.body.style.overflow = "hidden";
+  history.pushState({pl: 1}, "");
+  awake(true); beep(false);
+  if (P.mode === "circuit") enter(0); else render();
+  clearInterval(tick); tick = setInterval(step, 200);
+}
+function close(fromPop) {
+  clearInterval(tick); tick = null; awake(false);
+  const o = $("#pl"); if (o) o.remove(); document.body.style.overflow = "";
+  P = null; if (!fromPop && history.state && history.state.pl) history.back();
+}
+addEventListener("popstate", () => {if (P) {if (P.mode === "end" || confirm("Quitter la séance ?")) close(true); else history.pushState({pl: 1}, "")}});
+
+function enter(p) {
+  P.p = Math.max(0, Math.min(P.L.length - 1, p));
+  const st = P.L[P.p];
+  P.left = st.t || 0; P.endAt = st.t ? Date.now() + st.t * 1000 : 0; P.sec = Math.ceil(P.left);
+  if (st.k === "end") return finish();
+  if (P.p > 0) beep(true);
+  render();
+}
+function credit(st) {
+  if (!st || st.k !== "work") return;
+  const e = P.s.exos[st.i], k = e.name, r = P.rec[k] || (P.rec[k] = {n: 0, secs: 0, reps: 0});
+  if (st.side !== "Gauche" || P.s.fmt === "tabata") r.n++;
+  if (st.t) r.secs += st.t;
+}
+function step() {
+  if (!P || P.paused || P.mode === "end") return;
+  if (P.mode === "circuit") {
+    const st = P.L[P.p];
+    if (!st.t) return;
+    P.left = (P.endAt - Date.now()) / 1000;
+    const c = Math.ceil(P.left);
+    if (c !== P.sec) {P.sec = c; if (c <= 3 && c > 0) beep(false)}
+    if (st.k === "work") P.work += .2;
+    if (P.left <= 0) {credit(st); if (st.k === "work") P.done++; return enter(P.p + 1)}
+    const n = $("#t"); if (n) n.textContent = clock(P.left); ring(1 - P.left / st.t);
+  } else if (P.ph === "work" || P.ph === "joker") {
+    P.left = (P.endAt - Date.now()) / 1000;
+    const c = Math.ceil(P.left);
+    if (c !== P.sec) {P.sec = c; if (c <= 3 && c > 0) beep(false)}
+    if (P.ph === "work") P.work += .2;
+    if (P.left <= 0) {beep(true); gameDone(); return}
+    const n = $("#t"); if (n) n.textContent = clock(P.left); ring(1 - P.left / P.t);
+  }
+}
+const clock = t => {t = Math.max(0, Math.ceil(t)); return t >= 60 ? `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}` : String(t)};
+function ring(f) {const c = $("#rg"); if (c) c.style.strokeDashoffset = String(Math.min(100, Math.max(0, 100 * (f || 0)))); const t = $("#t"); if (t) t.classList.toggle("long", t.textContent.length > 3)}
+const ringHTML = (t, f) => `<div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="r0" cx="60" cy="60" r="54" pathLength="100"/><circle class="r1" id="rg" cx="60" cy="60" r="54" pathLength="100" style="stroke-dashoffset:${100 * f}"/></svg><div class="time${clock(t).length > 3 ? " long" : ""}" id="t">${clock(t)}</div></div>`;
+const pic = e => e && e.img ? `<div class="pcard"><img src="${esc(imgUrl(e.img))}" alt=""></div>` : "";
+
+function render() {
+  const o = $("#pl"); if (!o || !P) return;
+  let ph = "prep", pill = "En place", where = "", main = "", ctl = "", bar = 0;
+  if (P.mode === "circuit") {
+    const st = P.L[P.p], s = P.s, e = s.exos[st.i], R = rounds(s), works = P.L.filter(x => x.k === "work").length;
+    bar = P.L.slice(0, P.p).filter(x => x.k === "work").length / Math.max(1, works);
+    const nx = P.L.slice(P.p + 1).find(x => x.k === "work"), ne = nx && s.exos[nx.i];
+    if (st.k === "prep") {pill = "En place"; main = `${pic(s.exos[0])}<p class="next">Premier exercice : <b>${esc(s.exos[0].name)}</b></p>${ringHTML(P.left, 1 - P.left / st.t)}`}
+    else if (st.k === "work") {
+      ph = "work"; pill = "Effort"; where = s.fmt === "serie" || s.fmt === "tabata" ? `Exercice ${st.i + 1}/${s.exos.length} · série ${st.r + 1}/${R}` : `Tour ${st.r + 1}/${R} · exercice ${st.i + 1}/${s.exos.length}`;
+      main = `${pic(e)}<p class="pname">${esc(e.name)}${st.side ? ` <span class="pside">· ${esc(st.side)}</span>` : ""}</p>` +
+        (st.t ? ringHTML(P.left, 1 - P.left / st.t) : `<div class="reps">${esc(doseOf(e, s))}</div><button class="done" data-a="fait">C'est fait ✓</button>`);
+    } else if (st.k === "switch") {ph = "prep"; pill = "Changez de côté"; main = `${pic(e)}<p class="pname">${esc(e.name)}</p>${ringHTML(P.left, 1 - P.left / st.t)}`}
+    else {ph = "rest"; pill = st.k === "pause" ? (s.fmt === "serie" || s.fmt === "tabata" ? "Pause · exercice suivant" : "Pause · fin du tour") : "Récup";
+      main = `${ringHTML(P.left, 1 - P.left / st.t)}${ne ? `<p class="next">Ensuite : <b>${esc(ne.name)}</b></p>${pic(ne)}` : ""}`}
+    ctl = `<button data-a="prev" aria-label="Précédent">⏮</button><button class="pp" data-a="pause">${P.paused ? "▶ Reprendre" : "⏸ Pause"}</button><button data-a="skip" aria-label="Suivant">⏭</button>`;
+  } else if (P.mode === "game") {
+    const C = P.G === "cartes";
+    where = C ? `${P.n}/54 cartes` : `Lancer ${P.n}/${P.total}`; bar = P.n / P.total;
+    if (P.ph === "draw") {pill = C ? "Tire une carte" : "Lance le dé"; main = `<div class="token${C ? "" : " die"}">${C ? "🂠" : "🎲"}</div><button class="done" data-a="draw">${C ? "Tirer une carte" : "Lancer le dé"}</button>`}
+    else if (P.ph === "joker") {ph = "rest"; pill = "Joker : repos"; main = `<div class="token">★</div>${ringHTML(P.left, 1 - P.left / P.t)}`}
+    else {
+      const e = P.ex, c = P.cur;
+      ph = "work"; pill = "Effort";
+      const tok = C ? `<div class="token${c.su === 0 || c.su === 3 ? " red" : ""}">${["♥", "♠", "♣", "♦"][c.su]}${CARD[c.v]}</div>` : `<div class="token die">${["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"][c.f - 1]}</div>`;
+      main = `${tok}${pic(e)}<p class="pname">${esc(e.name)}</p>` + (P.ph === "work" ? ringHTML(P.left, 1 - P.left / P.t) : `<div class="reps">${esc(P.dose)}</div><button class="done" data-a="${P.t ? "start" : "fait"}">${P.t ? "Démarrer" : "C'est fait ✓"}</button>`);
+    }
+    ctl = `<button class="pp" data-a="pause">${P.paused ? "▶ Reprendre" : "⏸ Pause"}</button>${P.ph === "do" || P.ph === "work" ? `<button data-a="pass">Passer</button>` : ""}<button data-a="stop">Terminer</button>`;
+  } else {
+    ph = "prep"; pill = "Terminé"; bar = 1; main = reportHTML(); ctl = "";
+  }
+  if (P.paused && P.mode !== "end") {pill = "En pause"; ph = "prep"}
+  o.dataset.ph = ph;
+  o.innerHTML = `<div class="ptop"><span class="pill">${esc(pill)}</span><span class="where">${esc(where)}</span><button class="x" data-a="close" aria-label="Quitter">×</button></div>
+    <div class="bar"><i style="width:${Math.round(100 * bar)}%"></i></div><div class="pm">${main}</div><div class="ctl">${ctl}</div>`;
+}
+const CARD = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "V", "D", "R", "As"];
+function draw() {
+  const s = P.s, C = P.G === "cartes";
+  P.n++;
+  if (C) {
+    if (!P.deck.length && P.n === 1) {for (let su = 0; su < 4; su++) for (let v = 0; v < 13; v++) P.deck.push({su, v}); P.deck.push({j: 1}, {j: 1});
+      for (let i = P.deck.length - 1; i > 0; i--) {const k = Math.floor(Math.random() * (i + 1)); [P.deck[i], P.deck[k]] = [P.deck[k], P.deck[i]]}}
+    P.cur = P.deck.pop();
+    if (P.cur.j) {P.ph = "joker"; P.t = 120; P.endAt = Date.now() + 120000; P.jokers = (P.jokers || 0) + 1; beep(true); return render()}
+    P.ex = s.exos[P.cur.su] || s.exos[0]; P.reps = P.cur.v + 2; P.dose = `× ${P.reps}`; P.t = null;
+  } else {
+    let f; do {f = 1 + Math.floor(Math.random() * 6)} while (P.last.length >= 2 && P.last[P.last.length - 1] === f && P.last[P.last.length - 2] === f);
+    P.last.push(f); if (P.last.length > 2) P.last.shift(); P.cur = {f};
+    const e = s.exos[f - 1] || s.exos[(f - 1) % s.exos.length], t = secs(e.dose, s), m = String(e.dose || "").match(/\d+/);
+    P.ex = e; P.t = t; P.reps = t == null && m ? +m[0] : 0; P.dose = t != null ? `${t} s` : String(e.dose || "").replace(/^\s*x\s*/i, "× ");
+  }
+  P.ph = "do"; beep(false); render();
+}
+function gameDone(passed) {
+  if (P.ph !== "joker") {
+    if (passed) P.skip++;
+    else {P.done++; const r = P.rec[P.ex.name] || (P.rec[P.ex.name] = {n: 0, secs: 0, reps: 0}); r.n++; r.reps += P.reps || 0; r.secs += P.t || 0}
+  }
+  const over = P.G === "cartes" ? P.deck.length === 0 && P.n > 0 : P.n >= P.total;
+  if (over) return finish();
+  P.ph = "draw"; render();
+}
+function finish() {
+  P.mode = "end"; P.end = Date.now(); clearInterval(tick); tick = null; awake(false); beep(true);
+  if (CUR) {
+    const s = P.s, n = (s.exos || []).length || 1, G = P.G;
+    const fait = G === "cartes" ? `${P.n} carte${P.n > 1 ? "s" : ""}` : G === "de" ? `${P.n} lancer${P.n > 1 ? "s" : ""}` : s.fmt === "serie" || s.fmt === "tabata" ? `${P.done}/${n * rounds(s)} séries` : `${Math.floor(P.done / n)}/${rounds(s)} tours`;
+    suivi.add(CUR.id, {d: Date.now(), fait, effort: null, dur: Math.round((P.end - P.t0) / 1000)}); P.si = 0;
+  }
+  const m = store.all(); if (CUR && m[CUR.id]) {m[CUR.id].done = (m[CUR.id].done || 0) + 1; m[CUR.id].t = Date.now(); store.put(m)}
+  render();
+}
+function reportHTML() {
+  const dur = Math.round((P.end - P.t0) / 1000), L = Object.entries(P.rec), reps = L.reduce((a, [, e]) => a + e.reps, 0);
+  const t = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+  return `<div class="rep"><h2>Bravo !</h2><p>${reps ? `${reps} répétitions · ` : ""}place au retour au calme.</p>
+    <dl><div><dt>Durée</dt><dd>${t(dur)}</dd></div><div><dt>${P.work >= 1 ? "Effort" : "Répétitions"}</dt><dd>${P.work >= 1 ? t(P.work) : reps}</dd></div><div><dt>Exercices faits</dt><dd>${P.done}</dd></div><div><dt>Passés</dt><dd>${P.skip}</dd></div></dl>
+    ${L.length ? `<ul>${L.sort((a, b) => b[1].n - a[1].n).map(([k, e]) => `<li><b>${esc(k)}</b> × ${e.n}${e.reps ? ` · ${e.reps} rép.` : ""}</li>`).join("")}</ul>` : ""}
+    <p style="margin:16px 0 0;color:var(--navy);font-weight:700;text-align:left">Ton effort sur 10 ?</p>
+    <div class="eff" role="group" aria-label="Effort sur 10">${Array.from({length: 11}, (_, i) => `<button type="button" data-a="eff" data-v="${i}" aria-pressed="${P.eff === i}" style="background:${effCol(i)}">${i}</button>`).join("")}</div>
+    <div class="effl"><span>Très facile</span><span>Maximal</span></div>
+    ${P.eff != null ? `<p style="margin:8px 0 0;color:var(--teal);text-align:left">Noté dans ton suivi ✓</p>` : ""}
+    <div class="acts"><button class="go" data-a="close">Fermer</button></div></div>`;
+}
+
+/* ---------- Actions ---------- */
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-a]"); if (!b) return;
+  const a = b.dataset.a;
+  if (a === "home") return showHome();
+  if (a === "open") {const e = store.all()[b.dataset.id]; if (e) {history.pushState(null, "", "?s=" + encodeURIComponent(b.dataset.id)); route()} return}
+  if (a === "play") return play();
+  if (a === "scan") return IOS ? snap() : scan();
+  if (a === "scanx") return stopScan();
+  if (a === "snap") return snap();
+  if (a === "paste") {const t = prompt("Colle le lien de la séance :"); const id = t && idFrom(t); if (id) found(id); else if (t) toast("Ce lien n'est pas celui d'une séance Moviaden."); return}
+  if (a === "keep") return keep();
+  if (a === "pdf") return pdf();
+  if (!P) return;
+  if (a === "eff") {P.eff = +b.dataset.v; if (CUR) suivi.set(CUR.id, 0, "effort", P.eff); return render()}
+  if (a === "close") {if (P.mode === "end" || confirm("Quitter la séance ?")) close(); return}
+  if (a === "pause") {
+    P.paused = !P.paused;
+    if (P.paused) P.pausedLeft = P.left; else if (P.endAt) {P.endAt = Date.now() + (P.pausedLeft || 0) * 1000}
+    return render();
+  }
+  if (P.mode === "circuit") {
+    const st = P.L[P.p];
+    if (a === "fait") {credit(st); P.done++; return enter(P.p + 1)}
+    if (a === "skip") {if (st.k === "work") P.skip++; return enter(P.p + 1)}
+    if (a === "prev") {let p = P.p - 1; while (p > 0 && P.L[p].k !== "work") p--; return enter(p)}
+  } else if (P.mode === "game") {
+    if (a === "draw") return draw();
+    if (a === "start") {P.ph = "work"; P.endAt = Date.now() + P.t * 1000; P.sec = P.t; beep(true); return render()}
+    if (a === "fait") return gameDone();
+    if (a === "pass") return gameDone(true);
+    if (a === "stop") {if (confirm("Terminer la séance ?")) finish(); return}
+  }
+});
+
+/* ---------- Démarrage ---------- */
+let BOOT = true;
+async function route() {
+  let id = new URLSearchParams(location.search).get("s");
+  if (BOOT && STANDALONE) {
+    BOOT = false;
+    // Lancement depuis l'icône : la séance de l'adresse n'est gardée qu'au tout premier lancement, puis on ouvre Mes séances.
+    let first = false; try {first = !localStorage.getItem("mvw-boot"); localStorage.setItem("mvw-boot", "1")} catch (e) {}
+    if (id && first && /^[\w-]{6,200}$/.test(id) && !store.all()[id]) {
+      try {const s = await fetchSeance(id); if (s) {await keepSilently(id, s); toast("Séance ajoutée à Mes séances ✓")}} catch (e) {}
+    }
+    if (id) history.replaceState(null, "", location.pathname);
+    return showHome();
+  }
+  BOOT = false;
+  if (!id) return showHome();
+  if (!/^[\w-]{6,200}$/.test(id)) return fail("Séance introuvable", "Le lien du QR code est incomplet.");
+  const m = store.all(), kept = m[id];
+  if (kept) showSeance(id, kept.s, false);
+  try {
+    const s = await fetchSeance(id);
+    if (!s) {if (kept) return; return fail("Cette séance n’est plus partagée", "Demande à ton enseignant APA de te la partager à nouveau.")}
+    if (kept) {const mm = store.all(); if (mm[id]) {const changed = JSON.stringify(mm[id].s) !== JSON.stringify(s); mm[id].s = s; store.put(mm); if (changed && !P) {showSeance(id, s); toast("Séance mise à jour par ton enseignant.")}}}
+    else showSeance(id, s);
+  } catch (e) {
+    if (kept) {if (!P) showSeance(id, kept.s, true)} else fail("Séance indisponible", "Vérifie ta connexion internet puis recharge la page.");
+  }
+}
+addEventListener("popstate", () => {if (!P) route()});
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+route();
 </script>
 </body>
 </html>
