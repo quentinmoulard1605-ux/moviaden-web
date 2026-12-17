@@ -167,7 +167,10 @@ async function fetchSeance(id) {
   const r = await fetch(`https://firestore.googleapis.com/v1/projects/${CFG.projectId}/databases/(default)/documents/partages/${encodeURIComponent(id)}?key=${CFG.apiKey}`, {cache: "no-store"});
   if (r.status === 404) return null;
   if (!r.ok) throw new Error(r.status);
-  return obj((await r.json()).fields || {});
+  const s = obj((await r.json()).fields || {});
+  /* Lien partagé valable 6 mois après le dernier partage par l'enseignant : au-delà, la séance n'est plus ouverte. */
+  if (+s.exp && +s.exp < Date.now()) return null;
+  return s;
 }
 
 /* ---------- Format de la séance ---------- */
@@ -296,6 +299,29 @@ async function snap() {
   inp.click();
 }
 
+/* ---------- Fiche PDF à imprimer, fabriquée sur ce téléphone (même mise en page que l'appli, sans QR code) ---------- */
+const loadJs = src => new Promise((ok, ko) => {const t = document.createElement("script"); t.src = src; t.onload = ok; t.onerror = () => ko(new Error(src)); document.head.append(t)});
+let pdfLibs = null;
+async function pdf() {
+  if (!CUR) return;
+  const b = $("#pdfb"), lab = b ? b.textContent : "";
+  if (b) {b.disabled = true; b.textContent = "Préparation de la fiche…"}
+  try {
+    pdfLibs = pdfLibs || (async () => {await loadJs("pdf-shim.js"); await loadJs("fiche.js")})();
+    await pdfLibs;
+    const s = CUR.s, G = GAME(s);
+    const fs = {...s, game: G || "", dice: G === "de", mat: s.mat || "",
+      exos: (s.exos || []).map(e => ({x: {name: e.name, zone: e.zone || "", static: !!e.static, move: e.move || "", dep: e.dep || "", cues: e.cues || [], steps: e.steps || [], prep: e.prep || "", levels: [["", ""], ["", ""], ["", ""]]},
+        img: imgUrl(e.img), dose: e.dose || "", restAfter: e.restAfter, easy: e.easy || "", hard: e.hard || ""}))};
+    const bytes = await FICHE.pdf(fs, "", true, false, true);
+    const blob = new Blob([bytes], {type: "application/pdf"}), url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = ("Fiche - " + (s.obj || "séance") + ".pdf").replace(/[\\/:*?"<>|]/g, "-");
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+    toast("Fiche prête : ouvre-la pour l'imprimer ou l'envoyer.");
+  } catch (e) {console.warn(e); toast(navigator.onLine ? "La fiche n'a pas pu être créée, réessaie." : "Il faut internet la première fois pour créer la fiche.")}
+  if (b) {b.disabled = false; b.textContent = lab}
+}
+
 /* ---------- Écrans ---------- */
 let CUR = null; // {id, s}
 function topBar() {
@@ -327,7 +353,8 @@ function showSeance(id, s, offline) {
       ${s.mat ? `<div class="sub">Matériel : <b>${esc(s.mat)}</b></div>` : ""}</div></div>
       <div class="fmt"><b>${esc(f.t)}</b><br>${esc(f.d)}</div>
       <div class="acts"><button class="go" data-a="play">▶ Lancer la séance</button>
-        <button class="keep" data-a="keep" aria-pressed="${kept}">${kept ? "✓ Séance gardée sur ce téléphone" : "Garder cette séance"}</button></div>
+        <button class="keep" data-a="keep" aria-pressed="${kept}">${kept ? "✓ Séance gardée sur ce téléphone" : "Garder cette séance"}</button>
+        <button class="keep" data-a="pdf" id="pdfb">Télécharger la fiche à imprimer (PDF)</button></div>
       <p class="note">${offline ? "Hors connexion : dernière version gardée sur ce téléphone." : kept ? `Elle reste disponible même sans internet${last ? ` · faite ${last} fois` : ""}.` : "Pour la retrouver plus tard, même sans internet."} Commence par 5 min d'échauffement, termine par 5 min d'étirements.</p>
     </section>
     <h2>Les ${(s.exos || []).length} exercices</h2>${exos}
@@ -567,6 +594,7 @@ document.addEventListener("click", ev => {
   if (a === "snap") return snap();
   if (a === "paste") {const t = prompt("Colle le lien de la séance :"); const id = t && idFrom(t); if (id) found(id); else if (t) toast("Ce lien n'est pas celui d'une séance Moviaden."); return}
   if (a === "keep") return keep();
+  if (a === "pdf") return pdf();
   if (!P) return;
   if (a === "eff") {P.eff = +b.dataset.v; if (CUR) suivi.set(CUR.id, 0, "effort", P.eff); return render()}
   if (a === "close") {if (P.mode === "end" || confirm("Quitter la séance ?")) close(); return}
@@ -610,7 +638,7 @@ async function route() {
   if (kept) showSeance(id, kept.s, false);
   try {
     const s = await fetchSeance(id);
-    if (!s) {if (kept) return; return fail("Séance introuvable", "Elle a peut-être été supprimée par ton enseignant.")}
+    if (!s) {if (kept) return; return fail("Cette séance n’est plus partagée", "Demande à ton enseignant APA de te la partager à nouveau.")}
     if (kept) {const mm = store.all(); if (mm[id]) {const changed = JSON.stringify(mm[id].s) !== JSON.stringify(s); mm[id].s = s; store.put(mm); if (changed && !P) {showSeance(id, s); toast("Séance mise à jour par ton enseignant.")}}}
     else showSeance(id, s);
   } catch (e) {
