@@ -204,7 +204,7 @@ async function pdf32(s,link,hi=true,comfort=false,guide=true,preview=false){awai
   round(margin+side,y,width-2*side,h,coral);lines(a,margin+side+8,y+6,10,true,red);
   return y+h+11
  }
- const footer=(i,total)=>{box(margin,H-38,width,1,teal);txt("Quentin MOULARD  ·  Enseignant APA     /     Moviaden",margin,H-21,9,true,blue);txt(format+"   ·   "+i+" / "+total,right,H-21,9,true,teal,"right")};
+ const footer=(i,total)=>{box(margin,H-38,width,1,teal);txt(((()=>{let n=s.author;if(n==null)try{n=JSON.parse(localStorage.getItem("bib-name")||"null")}catch(e){}n=String(n||"").trim();return n?n+"  ·  ":""})())+"Enseignant APA     /     Créé avec Moviaden",margin,H-21,9,true,blue);txt(format+"   ·   "+i+" / "+total,right,H-21,9,true,teal,"right")};
  const cards=await Promise.all(s.exos.map(async(e,i)=>{
   const x={...e.x,...(APP.tx?.(e.x.name)||{})},v=APP.neighbors?.(x.name,s.tile==="DOUX"?["assis"]:s.tile==="MODÉRÉ"?["assis","debout"]:null,s.group29)||{};
   const alt=(a,k)=>e[a]??(v[a]||(!s.group29&&x.levels?.[k]?.[0])||"");

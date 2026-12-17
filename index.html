@@ -39,7 +39,7 @@ h1{font:800 26px/1.15 system-ui,sans-serif;color:var(--navy);margin:0}
 .sub{color:var(--mute);font-size:14.5px;margin-top:4px}
 .fmt{margin-top:14px;background:var(--tint);border-radius:14px;padding:12px 14px;font-size:15px}
 .fmt b{color:var(--teal)}
-.acts{display:grid;gap:10px;margin-top:14px}
+.acts{display:grid;gap:10px;margin-top:14px}.made52{text-align:center;color:var(--mute,#5d6873);font-size:12.5px;margin:18px 0 0}
 .go{border:0;border-radius:16px;background:var(--tealb);color:#fff;font-weight:700;font-size:18px;padding:15px}
 .keep{border:1.5px solid var(--navy);border-radius:16px;background:transparent;color:var(--navy);font-weight:700;font-size:16px;padding:12px}
 .keep[aria-pressed=true]{border-color:var(--line);color:var(--teal)}
@@ -310,7 +310,7 @@ async function pdf() {
     pdfLibs = pdfLibs || (async () => {await loadJs("pdf-shim.js"); await loadJs("fiche.js")})();
     await pdfLibs;
     const s = CUR.s, G = GAME(s);
-    const fs = {...s, game: G || "", dice: G === "de", mat: s.mat || "",
+    const fs = {...s, author: s.author || "", game: G || "", dice: G === "de", mat: s.mat || "",
       exos: (s.exos || []).map(e => ({x: {name: e.name, zone: e.zone || "", static: !!e.static, move: e.move || "", dep: e.dep || "", cues: e.cues || [], steps: e.steps || [], prep: e.prep || "", levels: [["", ""], ["", ""], ["", ""]]},
         img: imgUrl(e.img), dose: e.dose || "", restAfter: e.restAfter, easy: e.easy || "", hard: e.hard || ""}))};
     const bytes = await FICHE.pdf(fs, "", true, false, true);
@@ -355,6 +355,7 @@ function showSeance(id, s, offline) {
       <div class="acts"><button class="go" data-a="play">▶ Lancer la séance</button>
         <button class="keep" data-a="keep" aria-pressed="${kept}">${kept ? "✓ Séance gardée sur ce téléphone" : "Garder cette séance"}</button>
         <button class="keep" data-a="pdf" id="pdfb">Télécharger la fiche à imprimer (PDF)</button></div>
+      <p class="made52">${s.author ? esc(s.author) + " · " : ""}Créé avec Moviaden</p>
       <p class="note">${offline ? "Hors connexion : dernière version gardée sur ce téléphone." : kept ? `Elle reste disponible même sans internet${last ? ` · faite ${last} fois` : ""}.` : "Pour la retrouver plus tard, même sans internet."} Commence par 5 min d'échauffement, termine par 5 min d'étirements.</p>
     </section>
     <h2>Les ${(s.exos || []).length} exercices</h2>${exos}
