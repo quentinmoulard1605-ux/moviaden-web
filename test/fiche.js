@@ -168,7 +168,7 @@ async function pdf32(s,link,hi=true,comfort=false,guide=true,preview=false){awai
  const img=(im,x,y,w,h)=>{const k=Math.min(w/im.width,h/im.height);doc.addImage(im.src,im.type,x+(w-im.width*k)/2,y+(h-im.height*k)/2,im.width*k,im.height*k)};
  async function picture(src){
   if(!src)return null;
-  try{const im=new Image();im.src=await cropSrc(src);await im.decode();return {src:im.src,type:im.src.startsWith("data:image/png")?"PNG":"JPEG",width:im.naturalWidth,height:im.naturalHeight}}catch{return null}
+  try{const im=new Image();im.src=await cropSrc(src);await im.decode();if(!/^data:image\/(png|jpeg)/.test(im.src)&&!/\.jpe?g(\?|$)/i.test(im.src))return null;return {src:im.src,type:im.src.startsWith("data:image/png")?"PNG":"JPEG",width:im.naturalWidth,height:im.naturalHeight}}catch{return null}
  }
  const game=s.game||(s.dice?"de":""),kind=game||s.fmt||"circuit",tab=kind==="tabata",serie=kind==="serie",N=s.exos.length;
  const format=s.routine?"Routine":({cartes:"Cartes",de:"Dé",tabata:"Tabata",serie:"Séries",circuit:"Circuit"})[kind]||"Circuit";
