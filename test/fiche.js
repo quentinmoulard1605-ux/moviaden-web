@@ -41,12 +41,14 @@ function qrSvg(url) {
 /* s = {disp, title, obj, mat, work, rest, rounds, duration, reps, dice, exos:[{x (exercice de la bibliothèque ou libre), dose}]} */
 /* Nouvelle carte : une image (réaliste, sinon dessin standard) + variantes plus facile / plus difficile en texte. */
 const ARW = (up, c) => `<svg viewBox="0 0 10 8" style="width:8px;height:7px;vertical-align:0;margin-right:4px"><path d="${up ? "M1 7 L5 1 L9 7Z" : "M1 1 L5 7 L9 1Z"}" fill="${c}"/></svg>`;
+/* Positions permises pour les variantes : niveau 1 assis, niveaux 2 et 3 sans sol ; « tile » = niveau 1 à 5, ou ancienne famille. */
+const posOk = t => (t === 1 || t === "DOUX") ? ["assis"] : ((t === 2 || t === 3) || t === "MODÉRÉ") ? ["assis", "debout"] : null;
 function cardV2(e, x, lv, tile, soft,group) {
   const A = window.APP || {};
   const own = e.img || x.img || "", photo = own || (A.imgPdf ? A.imgPdf(x.name) : "") || "";
   /* Variantes : l'échelon juste en dessous / au-dessus dans la famille de l'exercice. La place est gardée même sans variante, pour aligner les photos d'une ligne à l'autre. */
   /* Séances douce et modérée : pas de variante au sol. */
-  const okPos = tile === "DOUX" ? ["assis"] : tile === "MODÉRÉ" ? ["assis", "debout"] : null;
+  const okPos = posOk(tile);
   const nb = A.neighbors ? A.neighbors(x.name, okPos,group) : null;
   let easy = e.easy != null ? e.easy : nb ? nb.easy : "", hard = e.hard != null ? e.hard : nb ? nb.hard : "";
   /* Pas d'exercice voisin : on propose l'adaptation du même exercice (niveaux 1 et 3 de la bibliothèque), en texte normal. */
@@ -71,7 +73,7 @@ function recto(s, qrUrl) {s=normal35(s);
       <div style="height:24px;font-size:10px;color:${MUTE};line-height:1.2;text-align:center;overflow:hidden;white-space:nowrap">${esc(l[1] || "")}</div></div>`).join("")
       : `<div style="flex:1;display:grid;place-items:center;border:1.5px dashed ${LINE};border-radius:10px;color:${MUTE};font-size:12px">Photo à venir</div>`;
     const name = x.name.toUpperCase();
-    if (s.v2 !== false) subs = cardV2(e, x, lv, s.tile, s.routine,s.group29);
+    if (s.v2 !== false) subs = cardV2(e, x, lv, +s.lv || s.tile, s.routine,s.group29);
     return `<div style="display:flex;flex-direction:column;min-height:0">` +
       (s.game === "cartes" ? `<div style="display:flex;align-items:center;gap:8px">${suit(i)}<span style="font-size:${nameSize(name)}px;font-weight:700;color:${NAVY};line-height:1.1;white-space:nowrap">${esc(name)}</span>`
         : s.dice ? `<div style="display:flex;align-items:center;gap:8px">${die(i + 1)}<span style="font-size:${nameSize(name)}px;font-weight:700;color:${NAVY};line-height:1.1;white-space:nowrap">${esc(name)}</span>`
@@ -187,8 +189,10 @@ async function pdf32(s,link,hi=true,comfort=false,guide=true,preview=false){awai
  const coral="#FCE9E5";
  function round(x,y,w,h,color,r=5){doc.setFillColor(color);doc.roundedRect(x,y,w,h,r,r,"F")}
  function head(guide=false){
-  box(0,0,W,6,blue);round(margin,21,59,64,"#009B9D",7);
-  function centered(v,y,z){font(z,true);txt(v,margin+29.5,y,Math.min(z,z*51/Math.max(1,doc.getTextWidth(clean(v)))),true,"#FFFFFF","center")}
+  /* Pavé du niveau aux couleurs de l'échelle commune (1 à 5) ; anciennes fiches sans niveau : turquoise. */
+  const LC={1:["#8FD3D1","#0B4F50"],2:["#00797A","#FFFFFF"],3:["#1B3454","#FFFFFF"],4:["#FFAE97","#6B2410"],5:["#C4482A","#FFFFFF"]}[+s.lv]||["#009B9D","#FFFFFF"];
+  box(0,0,W,6,blue);round(margin,21,59,64,LC[0],7);
+  function centered(v,y,z){font(z,true);txt(v,margin+29.5,y,Math.min(z,z*51/Math.max(1,doc.getTextWidth(clean(v)))),true,LC[1],"center")}
   centered(s.tile||"MOUV’",40,9);centered(s.disp||"01",73,28);
   if(qr)qr();
   const x=margin+71,w=tw-71;
@@ -206,7 +210,7 @@ async function pdf32(s,link,hi=true,comfort=false,guide=true,preview=false){awai
  }
  const footer=(i,total)=>{box(margin,H-38,width,1,teal);txt(((()=>{let n=s.author;if(n==null)try{n=JSON.parse(localStorage.getItem("bib-name")||"null")}catch(e){}n=String(n||"").trim();return n?n+"  ·  ":""})())+"Enseignant APA     /     Créé avec Moviaden",margin,H-21,9,true,blue);txt(format+"   ·   "+i+" / "+total,right,H-21,9,true,teal,"right")};
  const cards=await Promise.all(s.exos.map(async(e,i)=>{
-  const x={...e.x,...(APP.tx?.(e.x.name)||{})},v=APP.neighbors?.(x.name,s.tile==="DOUX"?["assis"]:s.tile==="MODÉRÉ"?["assis","debout"]:null,s.group29)||{};
+  const x={...e.x,...(APP.tx?.(e.x.name)||{})},v=APP.neighbors?.(x.name,posOk(+s.lv||s.tile),s.group29)||{};
   const alt=(a,k)=>e[a]??(v[a]||(!s.group29&&x.levels?.[k]?.[0])||"");
   let dose=game==="cartes"?"Selon la carte":tab?work+" s":e.dose||(s.routine?"":work+" s");
   if(twoSides27(e,s))dose+=tab?" · D/G alternés":(/côté|cote/i.test(dose)?"":" par côté")+" · Changez en 5 s";
