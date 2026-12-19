@@ -23,6 +23,9 @@ h2{font:800 20px/1.2 system-ui,sans-serif;color:var(--navy);margin:28px 0 10px}
 .step b{display:block;color:var(--navy)}.step small{display:block;color:var(--mute);font-size:14.5px;margin-top:2px}
 .num{flex:none;width:34px;height:34px;border-radius:50%;background:#8FD3D1;color:#0B4F50;display:grid;place-items:center;font-weight:800}
 .lv{display:flex;gap:6px;align-items:flex-end;margin:12px 0 4px}.lv i{flex:1;border-radius:8px 8px 4px 4px;color:#fff;font:700 13px system-ui;display:grid;place-items:center;font-style:normal}
+.code{background:var(--card);border:2px solid #1B3454;border-radius:18px;padding:18px;margin:18px 0 0}.code p{margin:6px 0 12px;font-size:15px}
+.cv{display:block;text-align:center;font:800 28px/1.2 system-ui,sans-serif;letter-spacing:.08em;color:var(--navy);margin:4px 0 14px}
+.open{display:block;padding:14px;border-radius:14px;background:#1B3454;color:#fff;text-align:center;font-weight:700;text-decoration:none}
 .note{background:var(--card);border:1px solid var(--line);border-left:4px solid #C4482A;border-radius:12px;padding:12px 14px;font-size:14.5px;color:var(--ink);margin:22px 0 0}
 footer{text-align:center;color:var(--mute);font-size:13px;margin-top:24px}
 footer a{color:var(--teal)}
@@ -36,6 +39,13 @@ footer a{color:var(--teal)}
     <p>Votre séance du jour, adaptée à vous.</p>
     <a class="store" id="store" href="#" aria-disabled="true">Bientôt sur Google Play</a>
     <p class="soon" id="soon">L’appli arrive sur le Play Store. En attendant, demandez le lien d’installation à votre enseignant en activité physique adaptée.</p>
+  </section>
+
+  <section class="code" id="code" hidden>
+    <h2 style="margin-top:0">Votre profil est prêt</h2>
+    <p>Votre enseignant vous a préparé un profil. Installez Mon Moviaden, puis ouvrez-le avec ce bouton, ou saisissez le code dans l’appli (« J’ai un code de mon enseignant »).</p>
+    <b class="cv" id="cv"></b>
+    <a class="open" id="open" href="#">Ouvrir dans Mon Moviaden</a>
   </section>
 
   <h2>Comment ça marche</h2>
@@ -56,6 +66,15 @@ footer a{color:var(--teal)}
 const STORE = "";
 if (STORE) {const a = document.getElementById("store"); a.href = STORE; a.textContent = "Installer depuis Google Play"; a.removeAttribute("aria-disabled"); document.getElementById("soon").remove()}
 else document.getElementById("store").onclick = e => e.preventDefault();
+/* Lien du QR de la fiche patient : ?c=CODE → code affiché + ouverture directe de l'appli si elle est installée (Android). */
+const c = (new URLSearchParams(location.search).get("c") || "").toUpperCase().replace(/[^0-9A-Z]/g, "");
+if (/^[0-9A-Z]{10}$/.test(c)) {
+  document.getElementById("code").hidden = false;
+  document.getElementById("cv").textContent = c.slice(0, 4) + "-" + c.slice(4, 8) + "-" + c.slice(8);
+  const o = document.getElementById("open");
+  if (/Android/i.test(navigator.userAgent)) o.href = "intent://passeport?c=" + c + "#Intent;scheme=monmoviaden;package=fr.moviaden.perso;S.browser_fallback_url=" + encodeURIComponent(location.href.split("#")[0] + "#installer") + ";end";
+  else o.remove();
+}
 </script>
 </body>
 </html>
