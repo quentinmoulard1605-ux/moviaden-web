@@ -42,7 +42,10 @@ h1{font:800 26px/1.15 system-ui,sans-serif;color:var(--navy);margin:0}
 .sub{color:var(--mute);font-size:14.5px;margin-top:4px}
 .fmt{margin-top:14px;background:var(--tint);border-radius:14px;padding:12px 14px;font-size:15px}
 .fmt b{color:var(--teal)}
-.acts{display:grid;gap:10px;margin-top:14px}.made52{text-align:center;color:var(--mute,#5d6873);font-size:12.5px;margin:18px 0 0}
+.acts{display:grid;gap:10px;margin-top:14px}
+.mon57{display:flex;align-items:center;gap:12px;margin:18px 0;padding:14px 16px;border-radius:16px;background:#1B3454;color:#fff;text-decoration:none}
+.mon57 b{display:block;font-size:16px}.mon57 small{display:block;margin-top:3px;font-size:13.5px;color:#d7e2ee;line-height:1.35}.mon57 .ch57{margin-left:auto;font-size:26px;color:#8FD3D1}
+.mi57{flex:none;width:44px;height:44px;border-radius:12px}.made52{text-align:center;color:var(--mute,#5d6873);font-size:12.5px;margin:18px 0 0}
 .go{border:0;border-radius:16px;background:var(--tealb);color:#fff;font-weight:700;font-size:18px;padding:15px}
 .keep{border:1.5px solid var(--navy);border-radius:16px;background:transparent;color:var(--navy);font-weight:700;font-size:16px;padding:12px}
 .keep[aria-pressed=true]{border-color:var(--line);color:var(--teal)}
@@ -364,6 +367,7 @@ function showSeance(id, s, offline) {
     <h2>Les ${(s.exos || []).length} exercices</h2>${exos}
     ${guideHTML(s)}
     ${suiviHTML(id, s)}
+    <a class="mon57" href="../mon/"><img class="mi57" src="../mon/icon.png" alt="" width="44" height="44"><span><b>Continuer chez vous avec Mon Moviaden</b><small>Une séance par jour, adaptée à votre niveau, qui progresse avec vous.</small></span><span class="ch57">›</span></a>
     <div class="warn"><b>Sécurité · arrête-toi si…</b> douleur dans la poitrine, palpitations, malaise ou vertige, essoufflement inhabituel qui ne passe pas au repos, douleur articulaire vive. Respire sans bloquer. Urgence : <b>15</b> ou <b>112</b>. Ces exercices ne remplacent pas un avis médical : en cas de doute, demande conseil à ton médecin ou à ton enseignant APA.</div>
     ${s.updated ? `<p class="upd">Séance mise à jour le ${new Date(+s.updated).toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"})}.</p>` : ""}`;
   scrollTo(0, 0);

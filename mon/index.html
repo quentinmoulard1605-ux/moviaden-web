@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon Moviaden · votre séance du jour, adaptée à vous</title>
+<meta name="description" content="Mon Moviaden propose chaque jour une séance d’activité physique adaptée à votre niveau, à votre matériel et aux zones à ménager. Elle progresse avec vous.">
+<link rel="icon" href="icon.png" type="image/png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f8,#0f1a26);--card:light-dark(#fff,#16263a);--ink:light-dark(#1d2733,#e8eef3);--mute:light-dark(#5d6873,#9fb0c0);--line:light-dark(#dde3e7,#253a52);--navy:light-dark(#1B3454,#cfe0f2);--teal:#00797A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
+.hero{background:#1B3454;color:#fff;border-radius:22px;padding:26px 22px 24px;text-align:center}
+.hero img{width:84px;height:84px;border-radius:22px;display:block;margin:0 auto 14px}
+.hero h1{margin:0;font:800 30px/1.1 system-ui,sans-serif;letter-spacing:-.02em}
+.hero p{margin:10px 0 0;color:#d7e2ee;font-size:17px}
+.store{display:block;width:100%;margin:18px 0 0;padding:15px;border:0;border-radius:14px;background:#fff;color:#1B3454;font:700 17px system-ui,sans-serif;text-align:center;text-decoration:none}
+.store[aria-disabled=true]{opacity:.85;cursor:default}
+.soon{margin:8px 0 0;font-size:13.5px;color:#d7e2ee}
+h2{font:800 20px/1.2 system-ui,sans-serif;color:var(--navy);margin:28px 0 10px}
+.step{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0}
+.step b{display:block;color:var(--navy)}.step small{display:block;color:var(--mute);font-size:14.5px;margin-top:2px}
+.num{flex:none;width:34px;height:34px;border-radius:50%;background:#8FD3D1;color:#0B4F50;display:grid;place-items:center;font-weight:800}
+.lv{display:flex;gap:6px;align-items:flex-end;margin:12px 0 4px}.lv i{flex:1;border-radius:8px 8px 4px 4px;color:#fff;font:700 13px system-ui;display:grid;place-items:center;font-style:normal}
+.note{background:var(--card);border:1px solid var(--line);border-left:4px solid #C4482A;border-radius:12px;padding:12px 14px;font-size:14.5px;color:var(--ink);margin:22px 0 0}
+footer{text-align:center;color:var(--mute);font-size:13px;margin-top:24px}
+footer a{color:var(--teal)}
+</style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <img src="icon.png" alt="" width="84" height="84">
+    <h1>Mon Moviaden</h1>
+    <p>Votre séance du jour, adaptée à vous.</p>
+    <a class="store" id="store" href="#" aria-disabled="true">Bientôt sur Google Play</a>
+    <p class="soon" id="soon">L’appli arrive sur le Play Store. En attendant, demandez le lien d’installation à votre enseignant en activité physique adaptée.</p>
+  </section>
+
+  <h2>Comment ça marche</h2>
+  <div class="step"><span class="num">1</span><span><b>Un questionnaire de 2 minutes</b><small>Ce que vous pouvez faire (vous relever d’une chaise, passer au sol…), vos objectifs, votre matériel et les zones à ménager.</small></span></div>
+  <div class="step"><span class="num">2</span><span><b>3 à 5 petits tests</b><small>Squat sur chaise, pompes adaptées, gainage, souplesse, équilibre : l’appli trouve votre niveau, sans test cardio.</small></span></div>
+  <div class="step"><span class="num">3</span><span><b>Une séance chaque jour</b><small>Environ 30 minutes, guidée avec un chrono. Après chaque séance, vous notez votre effort : la séance s’allonge quand tout va bien, puis l’appli vous propose de passer au niveau suivant.</small></span></div>
+
+  <h2>Cinq niveaux, du plus doux au plus intense</h2>
+  <div class="lv" aria-hidden="true"><i style="height:30px;background:#8FD3D1;color:#0B4F50">1</i><i style="height:41px;background:#00797A">2</i><i style="height:52px;background:#1B3454">3</i><i style="height:63px;background:#FFAE97;color:#6B2410">4</i><i style="height:74px;background:#C4482A">5</i></div>
+  <p style="margin:6px 0 0;color:var(--mute);font-size:14.5px">Doux (assis), Modéré, Intermédiaire, Actif, Intense. Sans matériel ou avec ce que vous avez à la maison.</p>
+
+  <p class="note">Mon Moviaden ne remplace pas l’avis d’un médecin. En cas de maladie, de douleur ou de reprise après une longue pause, demandez un avis médical avant de commencer.</p>
+
+  <footer>Mon Moviaden · par l’équipe de Moviaden, l’appli des enseignants en activité physique adaptée.<br><a href="../">Retour</a></footer>
+</main>
+<script>
+/* Lien du Play Store : à remplir le jour de la publication. Vide = bouton « Bientôt sur Google Play ». */
+const STORE = "";
+if (STORE) {const a = document.getElementById("store"); a.href = STORE; a.textContent = "Installer depuis Google Play"; a.removeAttribute("aria-disabled"); document.getElementById("soon").remove()}
+else document.getElementById("store").onclick = e => e.preventDefault();
+</script>
+</body>
+</html>
