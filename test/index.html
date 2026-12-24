@@ -191,8 +191,9 @@ function secs(dose, s) {
   if (sc) return +sc[1];
   return +s.work || 30;
 }
-const side = e => /c[oô]t[eé]|(?:par|chaque|\/)\s*(?:jambe|bras)/i.test(e.dose || "") || /^(Gainage latéral|Planche de Copenhague|Équilibre sur une jambe|Équilibre genou levé|Équilibre jambe en arrière|Guerrier I|Posture de l'arbre|Chaise au mur sur une jambe|Gainage ventral pied levé|Écrasement de ballon sous le genou)/i.test(e.name || "");
-const twoSides = (e, s) => !GAME(s) && (s.fmt === "tabata" || !/(\d+)\s*(x|×|rép|rep)|(x|×)\s*\d+/i.test(e.dose || "")) && side(e);
+const SIDE = new Set(["Abduction au bâton", "Abduction couché", "Abduction debout", "Abduction debout avec lest", "Abduction debout à l'élastique", "Abduction à quatre pattes", "Adduction couché", "Adduction debout", "Balancements de jambe debout", "Battements latéraux", "Battements latéraux avec lest", "Bird dog à l'élastique", "Bûcheron assis à l'élastique", "Bûcheron au ballon", "Bûcheron inversé", "Bûcheron à l'haltère", "Cercles d'une jambe", "Chaise au mur sur une jambe", "Coquillage", "Coquillage avec élastique", "Descente de marche", "Extension de cheville à l'élastique", "Extension de genou", "Extension de genou assis à l'élastique", "Extension de genou avec lest", "Extension de hanche debout", "Extension de hanche debout avec lest", "Fente bulgare", "Fente bulgare TRX", "Fente bulgare lestée", "Fente bulgare sautée", "Fente latérale TRX", "Fente latérale avec appui au bâton", "Fente statique avec appui", "Flexion de genou assis à l'élastique", "Flexion de genou debout", "Flexion de genou debout avec lest", "Flexion de genou debout à l'élastique", "Flexion dorsale de cheville à l'élastique", "Gainage latéral", "Gainage latéral TRX", "Gainage latéral avec élévation de jambe", "Gainage latéral contre le mur", "Gainage latéral sur les genoux", "Gainage ventral pied levé", "Genou vers coude avec appui", "Guerrier I", "Guerrier I sur chaise", "Guerrier II", "Guerrier II sur chaise", "Guerrier III", "Horloge avec la jambe", "Horloge avec le bras", "Horloge sur coussin d'équilibre", "Inclinaison latérale assis avec haltère", "Kickback", "Kickback avec élastique", "Kickback triceps", "Kickback à quatre pattes avec haltère", "Leg curl une jambe sur swiss ball", "Marche avec une charge d'un côté", "Montée de marche avec appui", "Montée de marche avec élévation du genou", "Montée de marche latérale", "Montées sur pointes sur une jambe", "Planche de Copenhague", "Planche de Copenhague adaptée", "Planche étoile", "Pont fessier une jambe", "Pont fessier une jambe pied sur chaise", "Position en tandem", "Posture de l'arbre", "Posture de l'arbre assise", "Posture de l'arbre sur coussin d'équilibre", "Presse de jambe à l'élastique", "Rotation du buste à l'élastique", "Rotation externe au bâton", "Rotation externe couché sur le côté", "Rotation externe à l'élastique", "Rowing un bras", "Skater squat", "Soulevé de terre sur une jambe", "Squat pistol", "Squat pistol adapté", "Écrasement de ballon sous le genou", "Équilibre assis sur swiss ball", "Équilibre genou levé, bras tendu", "Équilibre jambe en arrière", "Équilibre sur une jambe", "Équilibre sur une jambe au TRX", "Équilibre sur une jambe avec haltère", "Équilibre sur une jambe avec lancers de ballon", "Équilibre sur une jambe avec mouvements de tête", "Équilibre sur une jambe avec tirage à l'élastique", "Équilibre sur une jambe sur coussin d'équilibre", "Équilibre sur une jambe yeux fermés"]); // même liste que l’appli : exercices faits d’un côté puis de l’autre
+const side = e => /c[oô]t[eé]|(?:par|chaque|\/)\s*(?:jambe|bras)/i.test(e.dose || "") || SIDE.has(e.name || "");
+const twoSides = (e, s) => !GAME(s) && side(e);
 const restOf = v => v != null && /^\d{1,3}$/.test(String(v)) && +v <= 600 ? +v : null;
 function format(s) {
   const r = rounds(s), w = +s.work || 0, re = +s.rest || 0, p = +s.pause || 0, G = GAME(s);
@@ -490,6 +491,10 @@ function step() {
     if (st.k === "work") P.work += .2;
     if (P.left <= 0) {credit(st); if (st.k === "work") P.done++; return enter(P.p + 1)}
     const n = $("#t"); if (n) n.textContent = clock(P.left); ring(1 - P.left / st.t);
+  } else if (P.ph === "change") {
+    P.left = (P.endAt - Date.now()) / 1000;
+    if (P.left <= 0) {if (P.t) {P.ph = "work"; P.endAt = Date.now() + P.t * 1000; P.sec = P.t} else P.ph = "do"; beep(true); return render()}
+    const n = $("#t"); if (n) n.textContent = clock(P.left); ring(1 - P.left / 5);
   } else if (P.ph === "work" || P.ph === "joker") {
     P.left = (P.endAt - Date.now()) / 1000;
     const c = Math.ceil(P.left);
@@ -524,14 +529,15 @@ function render() {
     const C = P.G === "cartes";
     where = C ? `${P.n}/54 cartes` : `Lancer ${P.n}/${P.total}`; bar = P.n / P.total;
     if (P.ph === "draw") {pill = C ? "Tire une carte" : "Lance le dé"; main = `<div class="token${C ? "" : " die"}">${C ? "🂠" : "🎲"}</div><button class="done" data-a="draw">${C ? "Tirer une carte" : "Lancer le dé"}</button>`}
+    else if (P.ph === "change") {ph = "rest"; pill = "Changez de côté"; main = `${pic(P.ex)}<p class="pname">${esc(P.ex.name)} · ensuite côté gauche</p>${ringHTML(P.left, 1 - P.left / 5)}`}
     else if (P.ph === "joker") {ph = "rest"; pill = "Joker : repos"; main = `<div class="token">★</div>${ringHTML(P.left, 1 - P.left / P.t)}`}
     else {
       const e = P.ex, c = P.cur;
       ph = "work"; pill = "Effort";
       const tok = C ? `<div class="token${c.su === 0 || c.su === 3 ? " red" : ""}">${["♥", "♠", "♣", "♦"][c.su]}${CARD[c.v]}</div>` : `<div class="token die">${["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"][c.f - 1]}</div>`;
-      main = `${tok}${pic(e)}<p class="pname">${esc(e.name)}</p>` + (P.ph === "work" ? ringHTML(P.left, 1 - P.left / P.t) : `<div class="reps">${esc(P.dose)}</div><button class="done" data-a="${P.t ? "start" : "fait"}">${P.t ? "Démarrer" : "C'est fait ✓"}</button>`);
+      main = `${tok}${pic(e)}<p class="pname">${esc(e.name)}${P.side ? " · " + P.side : ""}</p>` + (P.ph === "work" ? ringHTML(P.left, 1 - P.left / P.t) : `<div class="reps">${esc(P.dose)}</div><button class="done" data-a="${P.t ? "start" : "fait"}">${P.t ? "Démarrer" : "C'est fait ✓"}</button>`);
     }
-    ctl = `<button class="pp" data-a="pause">${P.paused ? "▶ Reprendre" : "⏸ Pause"}</button>${P.ph === "do" || P.ph === "work" ? `<button data-a="pass">Passer</button>` : ""}<button data-a="stop">Terminer</button>`;
+    ctl = `<button class="pp" data-a="pause">${P.paused ? "▶ Reprendre" : "⏸ Pause"}</button>${P.ph === "do" || P.ph === "work" || P.ph === "change" ? `<button data-a="pass">${P.side === "Droite" ? "Passer ce côté" : "Passer"}</button>` : ""}<button data-a="stop">Terminer</button>`;
   } else {
     ph = "prep"; pill = "Terminé"; bar = 1; main = reportHTML(); ctl = "";
   }
@@ -556,9 +562,15 @@ function draw() {
     const e = s.exos[f - 1] || s.exos[(f - 1) % s.exos.length], t = secs(e.dose, s), m = String(e.dose || "").match(/\d+/);
     P.ex = e; P.t = t; P.reps = t == null && m ? +m[0] : 0; P.dose = t != null ? `${t} s` : String(e.dose || "").replace(/^\s*x\s*/i, "× ");
   }
+  P.side = side(P.ex) ? "Droite" : "";
   P.ph = "do"; beep(false); render();
 }
 function gameDone(passed) {
+  /* Côté droit fait ou passé : 5 s pour changer, puis côté gauche. */
+  if (P.ph !== "joker" && P.side === "Droite") {
+    if (!passed) {const r = P.rec[P.ex.name] || (P.rec[P.ex.name] = {n: 0, secs: 0, reps: 0}); r.reps += P.reps || 0; r.secs += P.t || 0}
+    P.side = "Gauche"; P.ph = "change"; P.ct = 5; P.endAt = Date.now() + 5000; P.sec = 5; beep(true); return render();
+  }
   if (P.ph !== "joker") {
     if (passed) P.skip++;
     else {P.done++; const r = P.rec[P.ex.name] || (P.rec[P.ex.name] = {n: 0, secs: 0, reps: 0}); r.n++; r.reps += P.reps || 0; r.secs += P.t || 0}
@@ -620,7 +632,7 @@ document.addEventListener("click", ev => {
     if (a === "draw") return draw();
     if (a === "start") {P.ph = "work"; P.endAt = Date.now() + P.t * 1000; P.sec = P.t; beep(true); return render()}
     if (a === "fait") return gameDone();
-    if (a === "pass") return gameDone(true);
+    if (a === "pass") {if (P.ph === "change") {P.endAt = Date.now(); return step()} return gameDone(true)}
     if (a === "stop") {if (confirm("Terminer la séance ?")) finish(); return}
   }
 });
