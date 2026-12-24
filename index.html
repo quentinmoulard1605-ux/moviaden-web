@@ -336,10 +336,25 @@ function topBar() {
   const n = Object.keys(store.all()).length;
   return `<div class="top"><button class="brand" data-a="home" aria-label="Mes séances">${LOGO}<div><b>Moviaden</b><span>Chacun son mouv’.</span></div></button>${n ? `<button class="mine" data-a="home">Mes séances · ${n}</button>` : ""}</div>`;
 }
+/* Séances à domicile : compteurs anonymes pour l'enseignant (ouverte une fois par jour, lancée, terminée, temps pratiqué).
+   Rien sur la personne : seulement +1 dans stats/{séance}_{mois}. Sans réseau, rien n'est envoyé. */
+function stat(id, s, k, t) {
+  try {
+    if (!id || !s || !s.owner || /[?&]apercu/.test(location.search)) return;
+    const d = new Date(), m = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}`;
+    if (k === "o") {const key = `mv-st-${id}`, day = d.toLocaleDateString("sv-SE"); if (localStorage.getItem(key) === day) return; localStorage.setItem(key, day)}
+    const tr = [{fieldPath: "at", setToServerValue: "REQUEST_TIME"}];
+    if (k) tr.push({fieldPath: k, increment: {integerValue: "1"}});
+    if (t > 0) tr.push({fieldPath: "t", increment: {integerValue: String(Math.min(7200, Math.round(t)))}});
+    const name = `projects/${CFG.projectId}/databases/(default)/documents/stats/${id}_${m}`;
+    fetch(`https://firestore.googleapis.com/v1/projects/${CFG.projectId}/databases/(default)/documents:commit?key=${CFG.apiKey}`, {method: "POST", headers: {"Content-Type": "application/json"}, keepalive: true,
+      body: JSON.stringify({writes: [{update: {name, fields: {u: {stringValue: s.owner}, sh: {stringValue: id}, m: {stringValue: m}}}, updateMask: {fieldPaths: ["u", "sh", "m"]}, updateTransforms: tr}]})}).catch(() => {});
+  } catch (e) {}
+}
 function fail(t, d) {$("#app").innerHTML = `${topBar()}<div class="msg"><b>${esc(t)}</b>${esc(d)}</div>`}
 
 function showSeance(id, s, offline) {
-  CUR = {id, s};
+  CUR = {id, s}; stat(id, s, "o");
   if ((STANDALONE || ADDING === id) && !store.all()[id]) {keepSilently(id, s); if (ADDING === id) toast("Séance ajoutée à Mes séances ✓"); ADDING = ""}
   const f = format(s), kept = !!store.all()[id], G = GAME(s);
   document.title = `${s.obj || "Séance"} · Moviaden`;
@@ -451,7 +466,7 @@ function plan(s) {
 function play() {
   if (!CUR) return;
   const s = CUR.s, G = GAME(s);
-  P = {s, G, paused: false, t0: Date.now(), work: 0, done: 0, skip: 0, rec: {}};
+  P = {s, G, paused: false, t0: Date.now(), work: 0, done: 0, skip: 0, rec: {}}; stat(CUR.id, s, "l");
   if (G) Object.assign(P, {mode: "game", n: 0, total: G === "cartes" ? 54 : (+s.draws || 30), deck: [], ph: "draw", last: []});
   else Object.assign(P, {mode: "circuit", L: plan(s), p: 0});
   const o = document.createElement("div"); o.className = "pl"; o.id = "pl"; document.body.append(o); document.body.style.overflow = "hidden";
@@ -461,6 +476,7 @@ function play() {
   clearInterval(tick); tick = setInterval(step, 200);
 }
 function close(fromPop) {
+  if (P && CUR && !P.sent && P.mode !== "end" && P.done > 0) stat(CUR.id, CUR.s, "", (Date.now() - P.t0) / 1000); // séance arrêtée en cours : le temps compte quand même
   clearInterval(tick); tick = null; awake(false);
   const o = $("#pl"); if (o) o.remove(); document.body.style.overflow = "";
   P = null; if (!fromPop && history.state && history.state.pl) history.back();
@@ -592,6 +608,7 @@ function finish() {
     const s = P.s, n = (s.exos || []).length || 1, G = P.G;
     const fait = G === "cartes" ? `${P.n} carte${P.n > 1 ? "s" : ""}` : G === "de" ? `${P.n} lancer${P.n > 1 ? "s" : ""}` : s.fmt === "serie" || s.fmt === "tabata" ? `${P.done}/${n * rounds(s)} séries` : `${Math.floor(P.done / n)}/${rounds(s)} tours`;
     suivi.add(CUR.id, {d: Date.now(), fait, effort: null, dur: Math.round((P.end - P.t0) / 1000)}); P.si = 0;
+    stat(CUR.id, CUR.s, "f", (P.end - P.t0) / 1000); P.sent = 1;
   }
   const m = store.all(); if (CUR && m[CUR.id]) {m[CUR.id].done = (m[CUR.id].done || 0) + 1; m[CUR.id].t = Date.now(); store.put(m)}
   render();
