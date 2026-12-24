@@ -116,6 +116,7 @@ dialog.how button{width:100%}
 .pm{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
 .pcard{background:#fff;border:1px solid var(--line);border-radius:18px;width:min(100%,420px);aspect-ratio:4/3;max-height:34vh;overflow:hidden;display:grid;place-items:center}
 .pcard img{width:100%;height:100%;object-fit:contain}
+.pinfo{margin:0 0 12px;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--navy);font:700 16px/1.35 system-ui,sans-serif;text-align:center}.pinfo small{display:block;margin-top:3px;color:var(--mute);font-weight:500;font-size:14px}
 .pname{font:800 clamp(22px,6vw,34px)/1.15 system-ui,sans-serif;color:var(--navy);margin:0}
 .pside{color:var(--phink);font-weight:700}
 .ring{position:relative;width:clamp(140px,40vw,230px);aspect-ratio:1;display:grid;place-items:center;container-type:inline-size}
@@ -524,6 +525,8 @@ function render() {
     } else if (st.k === "switch") {ph = "prep"; pill = "Changez de côté"; main = `${pic(e)}<p class="pname">${esc(e.name)}</p>${ringHTML(P.left, 1 - P.left / st.t)}`}
     else {ph = "rest"; pill = st.k === "pause" ? (s.fmt === "serie" || s.fmt === "tabata" ? "Pause · exercice suivant" : "Pause · fin du tour") : "Récup";
       main = `${ringHTML(P.left, 1 - P.left / st.t)}${ne ? `<p class="next">Ensuite : <b>${esc(ne.name)}</b></p>${pic(ne)}` : ""}`}
+    /* Position dans la séance, à chaque étape (et pendant la pause) */
+    if (st.k !== "prep" && st.k !== "end" && !where) where = s.fmt === "serie" || s.fmt === "tabata" ? `Exercice ${st.i + 1}/${s.exos.length} · série ${st.r + 1}/${R}` : `Tour ${st.r + 1}/${R} · exercice ${st.i + 1}/${s.exos.length}`;
     ctl = `<button data-a="prev" aria-label="Précédent">⏮</button><button class="pp" data-a="pause">${P.paused ? "▶ Reprendre" : "⏸ Pause"}</button><button data-a="skip" aria-label="Suivant">⏭</button>`;
   } else if (P.mode === "game") {
     const C = P.G === "cartes";
@@ -541,7 +544,11 @@ function render() {
   } else {
     ph = "prep"; pill = "Terminé"; bar = 1; main = reportHTML(); ctl = "";
   }
-  if (P.paused && P.mode !== "end") {pill = "En pause"; ph = "prep"}
+  if (P.paused && P.mode !== "end") {
+    const done = P.mode === "circuit" ? Math.round(100 * bar) : null;
+    main = `<div class="pinfo">Séance en pause${done != null ? ` · ${done} % fait` : ""}<small>${esc(pill)}${where ? " · " + esc(where) : ""}</small></div>` + main;
+    pill = "En pause · " + pill; ph = "prep";
+  }
   o.dataset.ph = ph;
   o.innerHTML = `<div class="ptop"><span class="pill">${esc(pill)}</span><span class="where">${esc(where)}</span><button class="x" data-a="close" aria-label="Quitter">×</button></div>
     <div class="bar"><i style="width:${Math.round(100 * bar)}%"></i></div><div class="pm">${main}</div><div class="ctl">${ctl}</div>`;
