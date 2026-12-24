@@ -441,7 +441,7 @@ function plan(s) {
     L.push({k: "work", i, r, t, side: two ? (tab && r % 2 ? "Gauche" : "Droite") : ""});
     if (two && !tab) L.push({k: "switch", i, r, t: 5}, {k: "work", i, r, t, side: "Gauche"});
     if (j + 1 < n * R) {
-      const last = by ? r === R - 1 : i === n - 1, wait = last ? (+s.pause || (tab ? 120 : 90)) : by ? rest : (restOf(e.restAfter) ?? restOf(s.rest) ?? 30);
+      const last = by ? r === R - 1 : i === n - 1, wait = last ? (+s.pause || (tab ? 120 : 90)) : by ? rest : (restOf(s.rest) ?? 30);
       if (wait > 0) L.push({k: last ? "pause" : "rest", i, r, t: wait});
     }
   }
