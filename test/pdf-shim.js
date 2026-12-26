@@ -16,7 +16,7 @@ window.recovery28=(()=>{
   if(r)return +(r[1]||r[2])*3; // les deux côtés sont comptés à part (twoSides27)
   return m||t?Number(m?.[1]||0)*60+Number(t?.[1]||0):+s.work||30
  }
- const seconds=s=>{const r=rounds35(s);
+ const seconds=s=>{if(window.FMT58&&FMT58.is(s))return FMT58.seconds(s,{effort:e=>effort(e,s),two:e=>twoSides27(e,s)});const r=rounds35(s);
  if(s.fmt==="serie"||s.fmt==="tabata"){
  const tab=s.fmt==="tabata",n=s.exos.length;
  return 600+r*s.exos.reduce((sum,e)=>sum+(tab?(+s.work||20):twoSides27(e,s)?2*effort(e,s)+5:effort(e,s)),0)+n*Math.max(0,r-1)*(value(s.rest)??(tab?10:30))+Math.max(0,n-1)*(+s.pause||(tab?120:90));

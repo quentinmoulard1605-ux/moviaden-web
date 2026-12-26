@@ -143,6 +143,7 @@ dialog.how button{width:100%}
 </head>
 <body>
 <main class="app" id="app"><div class="msg">Chargement…</div></main>
+<script src="formats58.js"></script>
 <script>
 /* Moviaden — page ouverte par le QR code d'une fiche : séance à jour, chrono, séances gardées sur le téléphone (même hors connexion). */
 const CFG = {projectId: "moviaden-2cb05", apiKey: "AIzaSyDiD_K_o4doT3UNMVQImBZIPDpmFb9050E"};
@@ -200,6 +201,7 @@ function format(s) {
   const r = rounds(s), w = +s.work || 0, re = +s.rest || 0, p = +s.pause || 0, G = GAME(s);
   if (G === "de") return {t: "Jeu de dé", d: `${s.draws ? s.draws + " lancers · " : ""}lance le dé : le chiffre donne l'exercice.`};
   if (G === "cartes") return {t: "Jeu de cartes", d: "La couleur donne l'exercice, la valeur le nombre de répétitions. Joker : 2 min de repos."};
+  if (window.FMT58 && FMT58.is(s)) return FMT58.text(s);
   if (s.fmt === "tabata") return {t: "Tabata", d: `${r} × ${w || 20} s d'effort / ${re || 10} s de récup par exercice${p ? ` · ${mmss(p)} entre les exercices` : ""}.`};
   if (s.fmt === "serie") return {t: `Séries · ${r} séries`, d: `Toutes les séries d'un exercice avant le suivant${re ? ` · ${mmss(re)} de récup` : ""}${p ? ` · ${mmss(p)} entre les exercices` : ""}.`};
   return {t: `Circuit × ${r} tours`, d: `${w ? w + " s d'effort" : ""}${re ? " · " + re + " s de récup" : ""}${p ? ` · ${mmss(p)} entre les tours` : ""}.`};
@@ -217,6 +219,7 @@ function rule(s) {
   const G = GAME(s);
   if (G === "cartes") return "Cœur, pique, trèfle et carreau indiquent le mouvement, la valeur le nombre de répétitions. Après un joker, 2 minutes de repos.";
   if (G === "de") return "Fais l'exercice correspondant à chaque lancer. Si le même chiffre sort trois fois de suite, relance le dé.";
+  if (window.FMT58 && FMT58.is(s)) return FMT58.RULE[s.fmt];
   if (s.fmt === "tabata") return "Finis les intervalles d'un exercice avant de passer au suivant. Repère d'effort : 6 à 7 sur 10.";
   if (s.fmt === "serie") return "Fais toutes les séries d'un exercice avant de passer au suivant. Repère d'effort : 5 à 6 sur 10.";
   return "Suis les exercices dans l'ordre et reprends au premier à chaque tour. Repère d'effort : 5 à 6 sur 10.";
@@ -449,6 +452,8 @@ async function awake(on) {try {if (on && navigator.wakeLock) wake = await naviga
 document.addEventListener("visibilitychange", () => {if (P && !document.hidden) awake(true)});
 
 function plan(s) {
+  /* Pyramide, Superset, EMOM, AMRAP : mêmes étapes que dans l'appli (formats58.js). */
+  if (window.FMT58 && FMT58.is(s)) return FMT58.plan(s, {secs, two: e => twoSides(e, s), rest: restOf});
   const R = rounds(s), tab = s.fmt === "tabata", by = tab || s.fmt === "serie", rest = restOf(s.rest) ?? (tab ? 10 : 30), n = (s.exos || []).length, L = [{k: "prep", t: 10}];
   for (let j = 0; j < n * R; j++) {
     const i = by ? Math.floor(j / R) : j % n, r = by ? j % R : Math.floor(j / n), e = s.exos[i];
@@ -486,7 +491,7 @@ addEventListener("popstate", () => {if (P) {if (P.mode === "end" || confirm("Qui
 function enter(p) {
   P.p = Math.max(0, Math.min(P.L.length - 1, p));
   const st = P.L[P.p];
-  P.left = st.t || 0; P.endAt = st.t ? Date.now() + st.t * 1000 : 0; P.sec = Math.ceil(P.left);
+  P.left = st.t || 0; P.endAt = st.t ? Date.now() + st.t * 1000 : 0; P.sec = Math.ceil(P.left); P.emDone = false;
   if (st.k === "end") return finish();
   if (P.p > 0) beep(true);
   render();
@@ -506,7 +511,7 @@ function step() {
     const c = Math.ceil(P.left);
     if (c !== P.sec) {P.sec = c; if (c <= 3 && c > 0) beep(false)}
     if (st.k === "work") P.work += .2;
-    if (P.left <= 0) {credit(st); if (st.k === "work") P.done++; return enter(P.p + 1)}
+    if (P.left <= 0) {if (!st.am) {credit(st); if (st.k === "work") P.done++} return enter(P.p + 1)}
     const n = $("#t"); if (n) n.textContent = clock(P.left); ring(1 - P.left / st.t);
   } else if (P.ph === "change") {
     P.left = (P.endAt - Date.now()) / 1000;
@@ -531,16 +536,26 @@ function render() {
   let ph = "prep", pill = "En place", where = "", main = "", ctl = "", bar = 0;
   if (P.mode === "circuit") {
     const st = P.L[P.p], s = P.s, e = s.exos[st.i], R = rounds(s), works = P.L.filter(x => x.k === "work").length;
-    bar = P.L.slice(0, P.p).filter(x => x.k === "work").length / Math.max(1, works);
+    bar = st.am ? 1 - P.left / st.t : P.L.slice(0, P.p).filter(x => x.k === "work").length / Math.max(1, works);
     const nx = P.L.slice(P.p + 1).find(x => x.k === "work"), ne = nx && s.exos[nx.i];
     if (st.k === "prep") {pill = "En place"; main = `${pic(s.exos[0])}<p class="next">Premier exercice : <b>${esc(s.exos[0].name)}</b></p>${ringHTML(P.left, 1 - P.left / st.t)}`}
+    else if (st.am) {
+      /* AMRAP : chrono global, exercice en cours et ses répétitions ; « C'est fait » passe au suivant. */
+      const x = s.exos[P.ai || 0]; ph = "work"; pill = "AMRAP";
+      main = `${pic(x)}<p class="pname">${esc(x.name)}</p><div class="reps">${esc(doseOf(x, s))}</div><button class="done" data-a="fait">C'est fait ✓</button>${ringHTML(P.left, 1 - P.left / st.t)}`;
+    } else if (st.em) {
+      /* EMOM : répétitions en début de minute, puis récupération jusqu'à la minute suivante. */
+      ph = P.emDone ? "rest" : "work"; pill = P.emDone ? "Récup jusqu'à la minute suivante" : "Chaque minute";
+      main = `${pic(e)}<p class="pname">${esc(e.name)}${twoSides(e, s) ? ` <span class="pside">· chaque côté</span>` : ""}</p><div class="reps">${esc(doseOf(e, s))}</div>${P.emDone ? "" : `<button class="done" data-a="fait">C'est fait ✓</button>`}${ringHTML(P.left, 1 - P.left / st.t)}`;
+    } else if (st.k === "chain") {ph = "prep"; pill = "Enchaînez"; main = `${pic(e)}<p class="next">Sans repos : <b>${esc(e.name)}</b></p>${ringHTML(P.left, 1 - P.left / st.t)}`}
     else if (st.k === "work") {
       ph = "work"; pill = "Effort"; where = s.fmt === "serie" || s.fmt === "tabata" ? `Exercice ${st.i + 1}/${s.exos.length} · série ${st.r + 1}/${R}` : `Tour ${st.r + 1}/${R} · exercice ${st.i + 1}/${s.exos.length}`;
       main = `${pic(e)}<p class="pname">${esc(e.name)}${st.side ? ` <span class="pside">· ${esc(st.side)}</span>` : ""}</p>` +
-        (st.t ? ringHTML(P.left, 1 - P.left / st.t) : `<div class="reps">${esc(doseOf(e, s))}</div><button class="done" data-a="fait">C'est fait ✓</button>`);
+        (st.t ? ringHTML(P.left, 1 - P.left / st.t) : `<div class="reps">${esc(st.dose || doseOf(e, s))}</div><button class="done" data-a="fait">C'est fait ✓</button>`);
     } else if (st.k === "switch") {ph = "prep"; pill = "Changez de côté"; main = `${pic(e)}<p class="pname">${esc(e.name)}</p>${ringHTML(P.left, 1 - P.left / st.t)}`}
     else {ph = "rest"; pill = st.k === "pause" ? (s.fmt === "serie" || s.fmt === "tabata" ? "Pause · exercice suivant" : "Pause · fin du tour") : "Récup";
       main = `${ringHTML(P.left, 1 - P.left / st.t)}${ne ? `<p class="next">Ensuite : <b>${esc(ne.name)}</b></p>${pic(ne)}` : ""}`}
+    if (window.FMT58 && FMT58.is(s)) where = FMT58.where(st, s, {at: P.at, ai: P.ai});
     /* Position dans la séance, à chaque étape (et pendant la pause) */
     if (st.k !== "prep" && st.k !== "end" && !where) where = s.fmt === "serie" || s.fmt === "tabata" ? `Exercice ${st.i + 1}/${s.exos.length} · série ${st.r + 1}/${R}` : `Tour ${st.r + 1}/${R} · exercice ${st.i + 1}/${s.exos.length}`;
     ctl = `<button data-a="prev" aria-label="Précédent">⏮</button><button class="pp" data-a="pause">${P.paused ? "▶ Reprendre" : "⏸ Pause"}</button><button data-a="skip" aria-label="Suivant">⏭</button>`;
@@ -602,11 +617,28 @@ function gameDone(passed) {
   if (over) return finish();
   P.ph = "draw"; render();
 }
+/* AMRAP : exercice fait ou passé → le suivant ; après le dernier, un tour de plus. */
+function amNext(ok) {
+  const n = P.s.exos.length, i = P.ai || 0, x = P.s.exos[i];
+  if (ok) {const r = P.rec[x.name] || (P.rec[x.name] = {n: 0, secs: 0, reps: 0}), m = String(x.dose || "").match(/(\d+)/); r.n++; if (m && !/s\b/.test(x.dose)) r.reps += +m[1]; P.done++} else P.skip++;
+  P.ai = i + 1; if (P.ai >= n) {P.ai = 0; P.at = (P.at || 0) + 1}
+  beep(false); render();
+}
+/* Score AMRAP du jour et record à battre (gardés sur ce téléphone). */
+function amScore() {
+  if (P.amr) return P.amr;
+  const n = P.s.exos.length, at = P.at || 0, ai = P.ai || 0, v = at * n + ai, id = (CUR && CUR.id) || "x";
+  let B = {}; try {B = JSON.parse(localStorage.getItem("mv-amrap58") || "{}") || {}} catch (e) {}
+  const b = B[id], txt = x => `${Math.floor(x / n)} tour${Math.floor(x / n) > 1 ? "s" : ""}${x % n ? ` + ${x % n} exercice${x % n > 1 ? "s" : ""}` : ""}`;
+  P.amr = {t: txt(v), rec: b == null ? "Premier score : à battre la prochaine fois." : v > b ? "Nouveau record !" : "Record à battre : " + txt(b)};
+  if (b == null || v > b) {B[id] = v; try {localStorage.setItem("mv-amrap58", JSON.stringify(B))} catch (e) {}}
+  return P.amr;
+}
 function finish() {
   P.mode = "end"; P.end = Date.now(); clearInterval(tick); tick = null; awake(false); beep(true);
   if (CUR) {
     const s = P.s, n = (s.exos || []).length || 1, G = P.G;
-    const fait = G === "cartes" ? `${P.n} carte${P.n > 1 ? "s" : ""}` : G === "de" ? `${P.n} lancer${P.n > 1 ? "s" : ""}` : s.fmt === "serie" || s.fmt === "tabata" ? `${P.done}/${n * rounds(s)} séries` : `${Math.floor(P.done / n)}/${rounds(s)} tours`;
+    const fait = s.fmt === "amrap" ? amScore().t : s.fmt === "emom" ? `${P.done}/${n * rounds(s)} minutes` : G === "cartes" ? `${P.n} carte${P.n > 1 ? "s" : ""}` : G === "de" ? `${P.n} lancer${P.n > 1 ? "s" : ""}` : s.fmt === "serie" || s.fmt === "tabata" ? `${P.done}/${n * rounds(s)} séries` : `${Math.floor(P.done / n)}/${rounds(s)} tours`;
     suivi.add(CUR.id, {d: Date.now(), fait, effort: null, dur: Math.round((P.end - P.t0) / 1000)}); P.si = 0;
     stat(CUR.id, CUR.s, "f", (P.end - P.t0) / 1000); P.sent = 1;
   }
@@ -616,7 +648,8 @@ function finish() {
 function reportHTML() {
   const dur = Math.round((P.end - P.t0) / 1000), L = Object.entries(P.rec), reps = L.reduce((a, [, e]) => a + e.reps, 0);
   const t = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
-  return `<div class="rep"><h2>Bravo !</h2><p>${reps ? `${reps} répétitions · ` : ""}place au retour au calme.</p>
+  const am = P.s.fmt === "amrap" && !GAME(P.s) ? amScore() : null;
+  return `<div class="rep"><h2>${am ? esc(am.t) : "Bravo !"}</h2>${am ? `<p><b>${esc(am.rec)}</b></p>` : ""}<p>${reps ? `${reps} répétitions · ` : ""}place au retour au calme.</p>
     <dl><div><dt>Durée</dt><dd>${t(dur)}</dd></div><div><dt>${P.work >= 1 ? "Effort" : "Répétitions"}</dt><dd>${P.work >= 1 ? t(P.work) : reps}</dd></div><div><dt>Exercices faits</dt><dd>${P.done}</dd></div><div><dt>Passés</dt><dd>${P.skip}</dd></div></dl>
     ${L.length ? `<ul>${L.sort((a, b) => b[1].n - a[1].n).map(([k, e]) => `<li><b>${esc(k)}</b> × ${e.n}${e.reps ? ` · ${e.reps} rép.` : ""}</li>`).join("")}</ul>` : ""}
     <p style="margin:16px 0 0;color:var(--navy);font-weight:700;text-align:left">Ton effort sur 10 ?</p>
@@ -649,6 +682,9 @@ document.addEventListener("click", ev => {
   }
   if (P.mode === "circuit") {
     const st = P.L[P.p];
+    if (st.am && (a === "fait" || a === "skip")) return amNext(a === "fait");
+    if (st.em && a === "fait") {credit(st); P.done++; P.emDone = true; beep(false); return render()}
+    if (st.em && a === "skip") {if (!P.emDone) P.skip++; return enter(P.p + 1)}
     if (a === "fait") {credit(st); P.done++; return enter(P.p + 1)}
     if (a === "skip") {if (st.k === "work") P.skip++; return enter(P.p + 1)}
     if (a === "prev") {let p = P.p - 1; while (p > 0 && P.L[p].k !== "work") p--; return enter(p)}
