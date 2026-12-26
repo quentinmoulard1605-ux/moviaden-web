@@ -29,7 +29,14 @@
   const fac = (r, R) => {if (R < 3) return 1; const mid = (R - 1) / 2; return .5 + .5 * (1 - Math.abs(r - mid) / mid)};
   const scale = (d, f) => String(d || "").replace(/\d+/, m => String(Math.max(1, Math.round(+m * f))));
   /* EMOM et AMRAP : répétitions conseillées selon le niveau, maintien en secondes pour les exercices statiques. */
-  const dose = (x, k) => x && x.static ? `${[0, 15, 15, 20, 30, 30][k] || 20} s` : `× ${[0, 6, 8, 8, 10, 12][k] || 8}`;
+  /* Répétitions selon le niveau : 8 (exercice de niveau 1-2) ou 10 à son propre niveau, +5 par niveau de séance au-dessus, 20 au plus,
+     12 pour un exercice sauté ; maintien : 20 ou 30 s, +15 s par niveau au-dessus, 60 s au plus. lx : niveau de l'exercice ; add : palier. */
+  const dose = (x, k, lx, add = 0) => {
+    const l = lx || k, gap = Math.max(0, k - l), c = (window.APP && APP.CL && x && APP.CL[x.name]) || {};
+    if (x && x.static) return `${Math.min(60, (l <= 2 ? 20 : 30) + 15 * gap + 3 * add)} s`;
+    const jump = (c.apa || []).includes("jump");
+    return `× ${Math.min(jump ? 12 : 20, (l <= 2 ? 8 : 10) + 5 * gap + add)}`;
+  };
   const mmss = t => {t = Math.round(t); return t >= 60 ? `${Math.floor(t / 60)} min${t % 60 ? ` ${String(t % 60).padStart(2, "0")}` : ""}` : `${t} s`};
 
   /* Étapes du minuteur. h : {secs(dose, s) → secondes ou null (répétitions), two(e) → exercice des deux côtés, rest(v) → secondes ou null}. */
