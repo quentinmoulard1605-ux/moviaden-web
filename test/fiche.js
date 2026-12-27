@@ -178,7 +178,7 @@ async function pdf32(s,link,hi=true,comfort=false,guide=true,preview=false){awai
  const suitNames=["Coeur","Pique","Trèfle","Carreau"],label=i=>game==="cartes"?suitNames[i]:game==="de"?"Dé "+(i+1):String(i+1).padStart(2,"0");
  const time=t=>t>=60?Math.floor(t/60)+" min"+(t%60?" "+t%60+" s":""):t+" s";
  const rest=s.rest??(tab?10:30),pause=time(+s.pause||(tab?120:90)),work=s.work||(tab?20:30),R=s.rounds||(tab?8:3);
- const rule=s.routine?s.obj:f58?FMT58.text(s).d:game==="cartes"?"54 cartes · Couleur = exercice · Valeur = répétitions · Joker = 2 min de repos":game==="de"?(s.draws||30)+" lancers · Suivre le numéro du dé, sans récupération programmée":tab||serie?R+" séries par exercice · "+(tab?work+" s d’effort":"Dose indiquée")+" · "+rest+" s de repos entre séries · "+pause+" entre exercices":R+" tours · "+(recovery28.custom(s)?"Récupération indiquée par exercice":rest+" s de récupération")+" · "+pause+" entre les tours";
+ const rule=s.routine?s.obj:f58?FMT58.text(s).d:game==="cartes"?(window.FMT58?FMT58.cardText(s.lv58):"54 cartes · Couleur = exercice · Valeur = répétitions · Joker = 30 s de repos"):game==="de"?(s.draws||30)+" lancers · Suivre le numéro du dé, sans récupération programmée":tab||serie?R+" séries par exercice · "+(tab?work+" s d’effort":"Dose indiquée")+" · "+rest+" s de repos entre séries · "+pause+" entre exercices":R+" tours · "+(recovery28.custom(s)?"Récupération indiquée par exercice":rest+" s de récupération")+" · "+pause+" entre les tours";
  let qr;
  if(url){const q=qrcode(0,"M");q.addData(url);q.make();let n=q.getModuleCount();qr=()=>{
   const size=86,x=right-size,y=13,k=size/(n+8);
@@ -305,7 +305,7 @@ async function pdf32(s,link,hi=true,comfort=false,guide=true,preview=false){awai
    txt(i?"Étirements et relaxation":"Mobilité articulaire",x+69,y+46,11,true,teal);
    lines(wrap(i?"Revenir au calme à son rythme, sans forcer, en respirant.":"Mobiliser doucement toutes les articulations, de la tête aux pieds.",col-78,11),x+69,y+56,11)
   });y+=122;
-  block(""+format.toUpperCase(),game==="cartes"?"Coeur, pique, trèfle et carreau indiquent le mouvement. Valet 11, dame 12, roi 13, as 14. Après un joker, prendre 2 minutes de repos.":game==="de"?"Faire l’exercice correspondant à chaque lancer. Si le même chiffre apparaît trois fois de suite, relancer le dé.":tab?"Finir les intervalles d’un exercice avant de passer au suivant. Repère d’effort de la fiche Tabata · 7 à 8 sur 10.":serie?"Terminer les séries d’un exercice avant de passer au suivant. Respecter les temps de récupération indiqués.":"Suivre les numéros dans l’ordre et reprendre au premier exercice à chaque tour. Repère du circuit · 5 à 6 sur 10.");
+  block(""+format.toUpperCase(),game==="cartes"?(window.FMT58?FMT58.cardText(s.lv58)+".":"Coeur, pique, trèfle et carreau indiquent le mouvement. Après un joker, 30 s de repos."):game==="de"?"Faire l’exercice correspondant à chaque lancer. Si le même chiffre apparaît trois fois de suite, relancer le dé.":tab?"Finir les intervalles d’un exercice avant de passer au suivant. Repère d’effort de la fiche Tabata · 7 à 8 sur 10.":serie?"Terminer les séries d’un exercice avant de passer au suivant. Respecter les temps de récupération indiqués.":"Suivre les numéros dans l’ordre et reprendre au premier exercice à chaque tour. Repère du circuit · 5 à 6 sur 10.");
   txt("FAIRE ÉVOLUER LA SÉANCE   ·   Un seul changement à la fois",margin,y+11,11,true,blue);y+=20;
   ["PLUS FACILE","PLUS DIFFICILE"].forEach((v,i)=>{
    const x=margin+i*(col+14);txt(v,x,y+11,10,true,i?red:teal);

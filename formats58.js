@@ -107,5 +107,17 @@
     if (f === "amrap") return 600 + R * 60;
     return 600;
   }
-  window.FMT58 = {LIST, DEF, NB, NAME, MINLV, TXT, RULE, is, has, reps, dose, plan, where, text, seconds, fac};
+  /* Dé et cartes selon le niveau de la séance (lv58). Dé : 18 lancers (niveaux 1 à 3), 24 (niveau 4), 30 (niveau 5).
+     Cartes : le paquet garde les valeurs du niveau (1 : 2 à 5 ; 2 : 2 à 7 ; 3 : 2 à 10 ; 4 : 2 à 10 et figures ; 5 : tout le paquet) et 2 jokers ;
+     répétitions = valeur de la carte, figure = 12, as = 15 ; joker = 30 s de repos. Sans niveau (anciennes séances) : paquet complet, valeur + 2. */
+  const CMAX = [12, 3, 5, 8, 11, 12], JOKER = 30;
+  const cmax = lv => CMAX[lv || 0] ?? 12;
+  const deck = lv => {const D = []; for (let su = 0; su < 4; su++) for (let v = 0; v <= cmax(lv); v++) D.push({su, v}); D.push({j: 1}, {j: 1});
+    for (let i = D.length - 1; i > 0; i--) {const k = Math.floor(Math.random() * (i + 1)); [D[i], D[k]] = [D[k], D[i]]} return D};
+  const deckSize = lv => 4 * (cmax(lv) + 1) + 2;
+  const cardReps = (c, lv) => !lv ? c.v + 2 : c.v <= 8 ? c.v + 2 : c.v <= 11 ? 12 : 15;
+  const dice = lv => lv >= 5 ? 30 : lv === 4 ? 24 : 18;
+  const cardText = lv => lv ? `${deckSize(lv) - 2} cartes (${["", "2 à 5", "2 à 7", "2 à 10", "2 à 10 et figures", "tout le paquet"][lv]}) et 2 jokers · la couleur donne l’exercice, la valeur les répétitions${lv >= 4 ? ` (figure = 12${lv >= 5 ? ", as = 15" : ""})` : ""} · Joker = 30 s de repos`
+    : "54 cartes · la couleur donne l’exercice, la valeur les répétitions (valet 11 à as 14) · Joker = 30 s de repos";
+  window.FMT58 = {deck, deckSize, cardReps, dice, cardText, JOKER, LIST, DEF, NB, NAME, MINLV, TXT, RULE, is, has, reps, dose, plan, where, text, seconds, fac};
 })();
