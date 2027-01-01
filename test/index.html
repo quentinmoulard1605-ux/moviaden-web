@@ -264,6 +264,15 @@ function guideHTML(s) {
 
 /* ---------- Mon suivi : tenu automatiquement sur le téléphone ---------- */
 const SK = "mvw-suivi";
+/* Numéro personnel : la 1re séance gardée est « Séance 1 », la suivante « Séance 2 »… (ordre où la personne les a gardées).
+   Le numéro de l'enseignant reste affiché en petit (« réf. D27 »). */
+function nos() {
+  const m = store.all(); let mx = Math.max(0, ...Object.values(m).map(e => +e.no || 0)), ch = false;
+  Object.values(m).sort((a, b) => (a.t || 0) - (b.t || 0)).forEach(e => {if (!e.no) {e.no = ++mx; ch = true}});
+  if (ch) store.put(m); return m;
+}
+const nextNo = m => Math.max(0, ...Object.values(m).map(e => +e.no || 0)) + 1;
+const noOf = id => {const e = nos()[id]; return e ? e.no : 0};
 const suivi = {all() {try {return JSON.parse(localStorage.getItem(SK) || "{}") || {}} catch (e) {return {}}}, get(id) {return this.all()[id] || []},
   add(id, e) {const m = this.all(); (m[id] = m[id] || []).unshift(e); m[id] = m[id].slice(0, 60); try {localStorage.setItem(SK, JSON.stringify(m))} catch (x) {}},
   set(id, i, k, v) {const m = this.all(); if (m[id] && m[id][i]) {m[id][i][k] = v; try {localStorage.setItem(SK, JSON.stringify(m))} catch (x) {}}}};
@@ -347,7 +356,7 @@ async function pdf() {
     pdfLibs = pdfLibs || (async () => {await loadJs("pdf-shim.js"); await loadJs("fiche.js")})();
     await pdfLibs;
     const s = CUR.s, G = GAME(s);
-    const fs = {...s, author: s.author || "", game: G || "", dice: G === "de", mat: s.mat || "",
+    const no = noOf(CUR.id), fs = {...s, disp: no ? String(no) : s.disp, author: s.author || "", game: G || "", dice: G === "de", mat: s.mat || "",
       exos: (s.exos || []).map(e => ({x: {name: e.name, zone: e.zone || "", static: !!e.static, move: e.move || "", dep: e.dep || "", cues: e.cues || [], steps: e.steps || [], prep: e.prep || "", levels: [["", ""], ["", ""], ["", ""]]},
         img: imgUrl(e.img), dose: e.dose || "", restAfter: e.restAfter, easy: e.easy || "", hard: e.hard || ""}))};
     const bytes = await FICHE.pdf(fs, "", true, false, true);
@@ -400,8 +409,8 @@ function showSeance(id, s, offline) {
   }).join("");
   const last = kept && store.all()[id].done ? store.all()[id].done : 0;
   $("#app").innerHTML = `${topBar()}
-    <section class="card"><div class="hd">${tileHTML(s)}
-      <div><h1>${esc(s.obj || s.title || "Séance")}</h1><div class="sub">${esc(s.title || "")}${s.duration ? ` · ${esc(s.duration)} min` : ""}</div>
+    <section class="card"><div class="hd">${tileHTML(kept ? {...s, disp: String(noOf(id))} : s)}
+      <div><h1>${esc(s.obj || s.title || "Séance")}</h1><div class="sub">${[kept ? `Séance ${noOf(id)}` : "", esc(s.title || ""), s.duration ? `${esc(s.duration)} min` : "", kept && s.disp ? `réf. ${esc(s.disp)}` : ""].filter(Boolean).join(" · ")}</div>
       ${s.mat ? `<div class="sub">Matériel : <b>${esc(s.mat)}</b></div>` : ""}</div></div>
       <div class="fmt"><b>${esc(f.t)}</b><br>${esc(f.d)}</div>
       <div class="acts"><button class="go" data-a="play">▶ Lancer la séance</button>
@@ -420,11 +429,12 @@ function showSeance(id, s, offline) {
 }
 function showHome() {
   CUR = null;
-  const m = store.all(), L = Object.entries(m).sort((a, b) => (b[1].t || 0) - (a[1].t || 0));
+  const m = nos(), L = Object.entries(m).sort((a, b) => (b[1].no || 0) - (a[1].no || 0));
   document.title = "Mes séances · Moviaden";
   if (history.replaceState) history.replaceState(null, "", location.pathname);
   $("#app").innerHTML = `${topBar()}<h1 style="margin:6px 2px 14px">Mes séances</h1>${addBtn()}
-    ${L.length ? `<div class="list" style="margin-top:14px">${L.map(([id, e]) => `<button class="it" data-a="open" data-id="${esc(id)}">${tileHTML(e.s)}<div><b>${esc(e.s.obj || e.s.title || "Séance")}</b><span>${esc(format(e.s).t)} · ${(e.s.exos || []).length} exercices${e.done ? ` · faite ${e.done} fois` : ""}</span></div><span class="chev">›</span></button>`).join("")}</div>
+    ${L.length ? `<div class="list" style="margin-top:14px">${L.map(([id, e]) => `<button class="it" data-a="open" data-id="${esc(id)}">${tileHTML({...e.s, disp: String(e.no)})}<div><b>Séance ${e.no} · ${esc(e.s.obj || e.s.title || "Séance")}</b><span>${esc(format(e.s).t)} · ${(e.s.exos || []).length} exercices${e.done ? ` · faite ${e.done} fois` : ""}${e.s.disp ? ` · réf. ${esc(e.s.disp)}` : ""}</span></div><span class="chev">›</span></button>`).join("")}</div>
+      <button class="keep" data-a="transfer" style="margin-top:14px">Transférer vers Mon Moviaden</button>
       <p class="note">Ces séances sont gardées sur ce téléphone et marchent sans internet. Elles se mettent à jour quand ton enseignant les modifie.</p>`
     : `<div class="msg"><b>Aucune séance gardée</b>Touche le bouton ci-dessus et ${IOS ? "prends en photo" : "scanne"} le QR code de ta fiche Moviaden.</div>`}
     <p style="text-align:center;margin-top:18px"><button class="rm" data-a="paste">Coller un lien de séance</button></p>`;
@@ -435,8 +445,19 @@ const STANDALONE = matchMedia("(display-mode: standalone)").matches || navigator
 /* Le manifeste n'a pas d'adresse de départ : l'icône ajoutée à l'écran d'accueil rouvre la page de la séance (adresse avec ?s=…). */
 async function keepSilently(id, s) {
   const m = store.all(); if (m[id]) return;
-  m[id] = {s, t: Date.now(), done: 0}; store.put(m);
+  m[id] = {s, t: Date.now(), done: 0, no: nextNo(m)}; store.put(m);
   try {const c = await caches.open("mvw-img"); await c.addAll((s.exos || []).map(e => imgUrl(e.img)).filter(Boolean))} catch (e) {}
+}
+
+/* Transférer vers Mon Moviaden : un code avec toutes les séances gardées et leur numéro, à coller dans l'appli
+   (Séances › Séances de mon enseignant). Les séances restent aussi ici. */
+async function transfer() {
+  const m = nos(), L = Object.entries(m).sort((a, b) => (a[1].no || 0) - (b[1].no || 0));
+  if (!L.length) return toast("Aucune séance gardée.");
+  const code = "MOVIADEN:" + L.map(([id, e]) => id + "~" + e.no).join(",");
+  let ok = false; try {await navigator.clipboard.writeText(code); ok = true} catch (e) {}
+  if (ok) alert(`Code de transfert copié (${L.length} séance${L.length > 1 ? "s" : ""}).\n\nOuvrez Mon Moviaden › Séances › « Ajouter mes séances » : elles arrivent avec leur numéro.`);
+  else prompt("Copiez ce code, puis dans Mon Moviaden : Séances › « Ajouter mes séances ».", code);
 }
 
 /* Garder : séance + photos dans le téléphone, puis proposer l'ajout à l'écran d'accueil */
@@ -449,7 +470,7 @@ async function keep() {
     if (!confirm("Retirer cette séance de ce téléphone ?")) return;
     delete m[CUR.id]; store.put(m); showSeance(CUR.id, CUR.s); toast("Séance retirée."); return;
   }
-  m[CUR.id] = {s: CUR.s, t: Date.now(), done: 0};
+  m[CUR.id] = {s: CUR.s, t: Date.now(), done: 0, no: nextNo(m)};
   if (!store.put(m)) return toast("Plus de place sur ce téléphone.");
   try {const c = await caches.open("mvw-img"); await c.addAll((CUR.s.exos || []).map(e => imgUrl(e.img)).filter(Boolean))} catch (e) {}
   showSeance(CUR.id, CUR.s);
@@ -706,6 +727,7 @@ document.addEventListener("click", ev => {
   if (a === "scanx") return stopScan();
   if (a === "snap") return snap();
   if (a === "paste") {const t = prompt("Colle le lien de la séance :"); const id = t && idFrom(t); if (id) found(id); else if (t) toast("Ce lien n'est pas celui d'une séance Moviaden."); return}
+  if (a === "transfer") return transfer();
   if (a === "keep") return keep();
   if (a === "pdf") return pdf();
   if (!P) return;
