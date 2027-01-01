@@ -47,6 +47,7 @@ h1{font:800 26px/1.15 system-ui,sans-serif;color:var(--navy);margin:0}
 .mon57 b{display:block;font-size:16px}.mon57 small{display:block;margin-top:3px;font-size:13.5px;color:#d7e2ee;line-height:1.35}.mon57 .ch57{margin-left:auto;font-size:26px;color:#8FD3D1}
 .mi57{flex:none;width:44px;height:44px;border-radius:12px}.made52{text-align:center;color:var(--mute,#5d6873);font-size:12.5px;margin:18px 0 0}
 .go{border:0;border-radius:16px;background:var(--tealb);color:#fff;font-weight:700;font-size:18px;padding:15px}
+.itw{display:flex;align-items:stretch;gap:6px}.itw .it{flex:1;min-width:0}.itx{flex:none;width:46px;border:0;border-radius:14px;background:var(--card);color:var(--mute);display:grid;place-items:center}.itx:active{color:var(--coral)}
 .keep{border:1.5px solid var(--navy);border-radius:16px;background:transparent;color:var(--navy);font-weight:700;font-size:16px;padding:12px}
 .keep[aria-pressed=true]{border-color:var(--line);color:var(--teal)}
 .note{font-size:13.5px;color:var(--mute);margin:8px 2px 0}
@@ -131,7 +132,8 @@ dialog.how button{width:100%}
 .pl.tv .ctl .pp{background:#fff;color:#1B3454}.pl.tv .ctl button{background:rgba(255,255,255,.18);color:#fff;border-color:transparent}
 .pl.tv .token{height:clamp(150px,30vh,320px);width:auto;aspect-ratio:11/15;font-size:clamp(40px,9vmin,110px)}.pl.tv .token.die{aspect-ratio:1}
 .pl.tv .ctl{opacity:0;pointer-events:none;transition:opacity .2s}.pl.tv.tvon .ctl{opacity:1;pointer-events:auto}
-.pl.tv .ctl{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));z-index:3}
+.pl.tv .ctl{position:absolute;left:50%;right:auto;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;display:flex;gap:10px;align-items:center;padding:8px;border-radius:22px;background:rgba(8,18,32,.62);width:auto;max-width:calc(100% - 24px)}
+.pl.tv .ctl>span{display:none}.pl.tv .ctl button{flex:none;width:76px;height:58px;min-height:0;margin:0;border-radius:16px}
 @media (orientation:landscape) and (max-height:600px){
   .pl.tv .ring{width:clamp(130px,50vh,400px)}.pl.tv .pname{font-size:clamp(20px,8vh,52px)}.pl.tv .reps{font-size:clamp(34px,16vh,90px)}
   .pl.tv .next{font-size:clamp(14px,5vh,30px)}.pl.tv .pill{font-size:clamp(16px,6vh,34px)}.pl.tv .where{font-size:clamp(13px,4.2vh,24px)}
@@ -414,7 +416,7 @@ function showSeance(id, s, offline) {
       ${s.mat ? `<div class="sub">Matériel : <b>${esc(s.mat)}</b></div>` : ""}</div></div>
       <div class="fmt"><b>${esc(f.t)}</b><br>${esc(f.d)}</div>
       <div class="acts"><button class="go" data-a="play">▶ Lancer la séance</button>
-        <button class="keep" data-a="keep" aria-pressed="${kept}">${kept ? "✓ Séance gardée sur ce téléphone" : "Garder cette séance"}</button>
+        <button class="keep" data-a="keep" aria-pressed="${kept}">${kept ? "✓ Séance gardée sur ce téléphone" : "Garder cette séance"}</button>${kept ? `<button class="rm" data-a="keep" style="display:block;margin:2px auto 0">Retirer de Mes séances</button>` : ""}
         <button class="keep" data-a="pdf" id="pdfb">Télécharger la fiche à imprimer (PDF)</button></div>
       <p class="made52">${s.author ? esc(s.author) + " · " : ""}Créé avec Moviaden</p>
       <p class="note">${offline ? "Hors connexion : dernière version gardée sur ce téléphone." : kept ? `Elle reste disponible même sans internet${last ? ` · faite ${last} fois` : ""}.` : "Pour la retrouver plus tard, même sans internet."} Commence par 5 min d'échauffement, termine par 5 min d'étirements.</p>
@@ -433,8 +435,8 @@ function showHome() {
   document.title = "Mes séances · Moviaden";
   if (history.replaceState) history.replaceState(null, "", location.pathname);
   $("#app").innerHTML = `${topBar()}<h1 style="margin:6px 2px 14px">Mes séances</h1>${addBtn()}
-    ${L.length ? `<div class="list" style="margin-top:14px">${L.map(([id, e]) => `<button class="it" data-a="open" data-id="${esc(id)}">${tileHTML({...e.s, disp: String(e.no)})}<div><b>Séance ${e.no} · ${esc(e.s.obj || e.s.title || "Séance")}</b><span>${esc(format(e.s).t)} · ${(e.s.exos || []).length} exercices${e.done ? ` · faite ${e.done} fois` : ""}${e.s.disp ? ` · réf. ${esc(e.s.disp)}` : ""}</span></div><span class="chev">›</span></button>`).join("")}</div>
-      <button class="keep" data-a="transfer" style="margin-top:14px">Transférer vers Mon Moviaden</button>
+    ${L.length ? `<div class="list" style="margin-top:14px">${L.map(([id, e]) => `<div class="itw"><button class="it" data-a="open" data-id="${esc(id)}">${tileHTML({...e.s, disp: String(e.no)})}<div><b>Séance ${e.no} · ${esc(e.s.obj || e.s.title || "Séance")}</b><span>${esc(format(e.s).t)} · ${(e.s.exos || []).length} exercices${e.done ? ` · faite ${e.done} fois` : ""}${e.s.disp ? ` · réf. ${esc(e.s.disp)}` : ""}</span></div><span class="chev">›</span></button><button class="itx" data-a="unkeep" data-id="${esc(id)}" aria-label="Retirer la séance ${e.no} de Mes séances"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>`).join("")}</div>
+      <button class="keep" data-a="transfer" style="display:block;margin:14px auto 0">Transférer vers Mon Moviaden</button>
       <p class="note">Ces séances sont gardées sur ce téléphone et marchent sans internet. Elles se mettent à jour quand ton enseignant les modifie.</p>`
     : `<div class="msg"><b>Aucune séance gardée</b>Touche le bouton ci-dessus et ${IOS ? "prends en photo" : "scanne"} le QR code de ta fiche Moviaden.</div>`}
     <p style="text-align:center;margin-top:18px"><button class="rm" data-a="paste">Coller un lien de séance</button></p>`;
@@ -728,6 +730,7 @@ document.addEventListener("click", ev => {
   if (a === "snap") return snap();
   if (a === "paste") {const t = prompt("Colle le lien de la séance :"); const id = t && idFrom(t); if (id) found(id); else if (t) toast("Ce lien n'est pas celui d'une séance Moviaden."); return}
   if (a === "transfer") return transfer();
+  if (a === "unkeep") {const id = b.dataset.id, m = store.all(); if (!m[id]) return; if (!confirm(`Retirer « Séance ${m[id].no} · ${m[id].s.obj || "Séance"} » de Mes séances ?`)) return; delete m[id]; store.put(m); toast("Séance retirée."); return showHome()}
   if (a === "keep") return keep();
   if (a === "pdf") return pdf();
   if (!P) return;
@@ -762,12 +765,16 @@ async function route() {
   if (BOOT && STANDALONE) {
     BOOT = false;
     // Lancement depuis l'icône : la séance de l'adresse n'est gardée qu'au tout premier lancement, puis on ouvre Mes séances.
-    let first = false; try {first = !localStorage.getItem("mvw-boot"); localStorage.setItem("mvw-boot", "1")} catch (e) {}
-    if (id && first && /^[\w-]{6,200}$/.test(id) && !store.all()[id]) {
-      try {const s = await fetchSeance(id); if (s) {await keepSilently(id, s); toast("Séance ajoutée à Mes séances ✓")}} catch (e) {}
+    let first = false, bootId = ""; try {first = !localStorage.getItem("mvw-boot"); localStorage.setItem("mvw-boot", "1"); if (first && id) localStorage.setItem("mvw-boot-id", id); bootId = localStorage.getItem("mvw-boot-id") || ""} catch (e) {}
+    /* Ouverte par un QR code scanné (adresse d'une autre séance que celle de l'installation) : la séance est gardée et affichée. */
+    if (!first && id && id !== bootId && /^[\w-]{6,200}$/.test(id)) ADDING = id;
+    else {
+      if (id && first && /^[\w-]{6,200}$/.test(id) && !store.all()[id]) {
+        try {const s = await fetchSeance(id); if (s) {await keepSilently(id, s); toast("Séance ajoutée à Mes séances ✓")}} catch (e) {}
+      }
+      if (id) history.replaceState(null, "", location.pathname);
+      return showHome();
     }
-    if (id) history.replaceState(null, "", location.pathname);
-    return showHome();
   }
   BOOT = false;
   if (!id) return showHome();
@@ -778,7 +785,7 @@ async function route() {
     const s = await fetchSeance(id);
     if (!s) {if (kept) return; return fail("Cette séance n’est plus partagée", "Demande à ton enseignant APA de te la partager à nouveau.")}
     if (kept) {const mm = store.all(); if (mm[id]) {const changed = JSON.stringify(mm[id].s) !== JSON.stringify(s); mm[id].s = s; store.put(mm); if (changed && !P) {showSeance(id, s); toast("Séance mise à jour par ton enseignant.")}}}
-    else showSeance(id, s);
+    else {ADDING = id; showSeance(id, s)} // QR code scanné : la séance rejoint Mes séances du premier coup
   } catch (e) {
     if (kept) {if (!P) showSeance(id, kept.s, true)} else fail("Séance indisponible", "Vérifie ta connexion internet puis recharge la page.");
   }
