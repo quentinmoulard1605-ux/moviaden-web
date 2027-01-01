@@ -107,13 +107,15 @@ dialog.how button{width:100%}
 /* ---------- Lecteur de séance (même style que l'appli) ---------- */
 .pl{position:fixed;inset:0;z-index:20;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));--ph:#00797a;--phbg:light-dark(#e1f3f3,#123438);--phink:var(--teal)}
 .pl[data-ph=rest]{--ph:#d9483a;--phbg:light-dark(#fdeceb,#3a1f1c);--phink:var(--coral)}
+/* Récup entre les tours : rouge foncé, distincte de l'effort et de la récup entre exercices. */
+.pl[data-ph=pause]{--ph:#a3263a;--phbg:light-dark(#f8e6e9,#3b1a21);--phink:#8f2230}
 .pl[data-ph=prep]{--ph:light-dark(#1B3454,#5b7ea8);--phbg:light-dark(#e6ebf1,#1e2f45);--phink:var(--navy)}
 .ptop{display:flex;align-items:center;gap:10px}
 .pill{font:600 16px/1.2 system-ui,sans-serif;background:var(--phbg);color:var(--phink);padding:6px 14px;border-radius:99px}
 .where{flex:1;color:var(--mute);font-size:14px}
 .ptop .x+.x{margin-left:0}.tvb[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
 .pl.tv{background:#1B3454;color:#fff;--line:rgba(255,255,255,.28);--mute:rgba(255,255,255,.88);--ph:#fff}
-.pl.tv[data-ph=work]{background:#00797a}.pl.tv[data-ph=rest]{background:#c8432f}
+.pl.tv[data-ph=work]{background:#00797a}.pl.tv[data-ph=rest]{background:#c8432f}.pl.tv[data-ph=pause]{background:#8f2230}
 .pl.tv .pill{background:rgba(255,255,255,.2);color:#fff;font-size:clamp(18px,5vmin,56px)}
 .pl.tv .where{color:#fff;font-size:clamp(15px,3.4vmin,38px)}
 .pl.tv .x{background:rgba(255,255,255,.18);color:#fff;border-color:transparent}.pl.tv .tvb[aria-pressed=true]{background:#fff;color:#1B3454}
@@ -129,6 +131,12 @@ dialog.how button{width:100%}
 .pl.tv .ctl .pp{background:#fff;color:#1B3454}.pl.tv .ctl button{background:rgba(255,255,255,.18);color:#fff;border-color:transparent}
 .pl.tv .token{height:clamp(150px,30vh,320px);width:auto;aspect-ratio:11/15;font-size:clamp(40px,9vmin,110px)}.pl.tv .token.die{aspect-ratio:1}
 .pl.tv .ctl{opacity:0;pointer-events:none;transition:opacity .2s}.pl.tv.tvon .ctl{opacity:1;pointer-events:auto}
+.pl.tv .ctl{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));z-index:3}
+@media (orientation:landscape) and (max-height:600px){
+  .pl.tv .ring{width:clamp(130px,50vh,400px)}.pl.tv .pname{font-size:clamp(20px,8vh,52px)}.pl.tv .reps{font-size:clamp(34px,16vh,90px)}
+  .pl.tv .next{font-size:clamp(14px,5vh,30px)}.pl.tv .pill{font-size:clamp(16px,6vh,34px)}.pl.tv .where{font-size:clamp(13px,4.2vh,24px)}
+  .pl.tv .token{height:clamp(110px,42vh,260px)}.pl.tv .done{min-height:42px;font-size:clamp(15px,5vh,26px)}
+}
 .x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--navy);font-size:22px;line-height:1}
 .bar{height:6px;border-radius:9px;background:var(--line);margin:10px 0 4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ph);transition:width .3s}
 .pm{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
@@ -477,7 +485,7 @@ function plan(s) {
     const i = by ? Math.floor(j / R) : j % n, r = by ? j % R : Math.floor(j / n), e = s.exos[i];
     const two = twoSides(e, s), t = tab ? (+s.work || 20) : secs(e.dose, s);
     L.push({k: "work", i, r, t, side: two ? (tab && r % 2 ? "Gauche" : "Droite") : ""});
-    if (two && !tab) L.push({k: "switch", i, r, t: 5}, {k: "work", i, r, t, side: "Gauche"});
+    if (two && !tab) L.push({k: "switch", i, r, t: 10}, {k: "work", i, r, t, side: "Gauche"});
     if (j + 1 < n * R) {
       const last = by ? r === R - 1 : i === n - 1, wait = last ? (+s.pause || (tab ? 120 : 90)) : by ? rest : (restOf(s.rest) ?? 30);
       if (wait > 0) L.push({k: last ? "pause" : "rest", i, r, t: wait});
@@ -571,7 +579,7 @@ function render() {
       main = `${pic(e)}<p class="pname">${esc(e.name)}${st.side ? ` <span class="pside">· ${esc(st.side)}</span>` : ""}</p>` +
         (st.t ? ringHTML(P.left, 1 - P.left / st.t) : `<div class="reps">${esc(st.dose || doseOf(e, s))}</div><button class="done" data-a="fait">C'est fait ✓</button>`);
     } else if (st.k === "switch") {ph = "prep"; pill = "Changez de côté"; main = `${pic(e)}<p class="pname">${esc(e.name)}</p>${ringHTML(P.left, 1 - P.left / st.t)}`}
-    else {ph = "rest"; pill = st.k === "pause" ? (s.fmt === "serie" || s.fmt === "tabata" ? "Pause · exercice suivant" : "Pause · fin du tour") : "Récup";
+    else {ph = st.k === "pause" ? "pause" : "rest"; pill = st.k === "pause" ? (s.fmt === "serie" || s.fmt === "tabata" ? "Pause · exercice suivant" : "Pause · fin du tour") : "Récup";
       main = `${ringHTML(P.left, 1 - P.left / st.t)}${ne ? `<p class="next">Ensuite : <b>${esc(ne.name)}</b></p>${pic(ne)}` : ""}`}
     if (window.FMT58 && FMT58.is(s)) where = FMT58.where(st, s, {at: P.at, ai: P.ai});
     /* Position dans la séance, à chaque étape (et pendant la pause) */
@@ -626,7 +634,7 @@ function gameDone(passed) {
   /* Côté droit fait ou passé : 5 s pour changer, puis côté gauche. */
   if (P.ph !== "joker" && P.side === "Droite") {
     if (!passed) {const r = P.rec[P.ex.name] || (P.rec[P.ex.name] = {n: 0, secs: 0, reps: 0}); r.reps += P.reps || 0; r.secs += P.t || 0}
-    P.side = "Gauche"; P.ph = "change"; P.ct = 5; P.endAt = Date.now() + 5000; P.sec = 5; beep(true); return render();
+    P.side = "Gauche"; P.ph = "change"; P.ct = 10; P.endAt = Date.now() + 10000; P.sec = 10; beep(true); return render();
   }
   if (P.ph !== "joker") {
     if (passed) P.skip++;
