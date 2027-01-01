@@ -395,7 +395,9 @@ function fail(t, d) {$("#app").innerHTML = `${topBar()}<div class="msg"><b>${esc
 
 function showSeance(id, s, offline) {
   CUR = {id, s}; stat(id, s, "o");
-  if ((STANDALONE || ADDING === id) && !store.all()[id]) {keepSilently(id, s); if (ADDING === id) toast("Séance ajoutée à Mes séances ✓"); ADDING = ""}
+  /* Gardée seulement quand elle vient d'être scannée ou ouverte par son lien (ADDING) : une séance qu'on vient de retirer n'est pas remise. */
+  if (ADDING === id && !store.all()[id]) {keepSilently(id, s); toast("Séance ajoutée à Mes séances ✓")}
+  ADDING = "";
   const f = format(s), kept = !!store.all()[id], G = GAME(s);
   document.title = `${s.obj || "Séance"} · Moviaden`;
   try {localStorage.setItem(LAST, id)} catch (e) {}
@@ -470,7 +472,7 @@ async function keep() {
   const m = store.all(), was = m[CUR.id];
   if (was) {
     if (!confirm("Retirer cette séance de ce téléphone ?")) return;
-    delete m[CUR.id]; store.put(m); showSeance(CUR.id, CUR.s); toast("Séance retirée."); return;
+    delete m[CUR.id]; store.put(m); toast("Séance retirée de Mes séances."); return showHome();
   }
   m[CUR.id] = {s: CUR.s, t: Date.now(), done: 0, no: nextNo(m)};
   if (!store.put(m)) return toast("Plus de place sur ce téléphone.");
