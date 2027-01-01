@@ -520,6 +520,7 @@ function plan(s) {
   return L;
 }
 function play() {
+  TV = false;
   if (!CUR) return;
   const s = CUR.s, G = GAME(s);
   P = {s, G, paused: false, t0: Date.now(), work: 0, done: 0, skip: 0, rec: {}}; stat(CUR.id, s, "l");
@@ -637,7 +638,7 @@ function render() {
 }
 const CARD = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "V", "D", "R", "As"];
 /* Mode télé : couleurs pleines par phase, textes très gros, boutons du bas cachés (un toucher les montre 4 s). Retenu sur cet appareil. */
-let TV = (() => {try {return localStorage.getItem("mv-tv61") === "1"} catch (e) {return false}})(), tvT = null;
+let TV = false, tvT = null; // mode télé à la demande : chaque séance s'ouvre en mode normal
 function draw() {
   const s = P.s, C = P.G === "cartes";
   P.n++;
@@ -723,7 +724,7 @@ document.addEventListener("click", ev => {
     return;
   }
   const a = b.dataset.a;
-  if (a === "tv") {TV = !TV; try {localStorage.setItem("mv-tv61", TV ? "1" : "0")} catch (e) {} return render()}
+  if (a === "tv") {TV = !TV; return render()}
   if (a === "home") return showHome();
   if (a === "open") {const e = store.all()[b.dataset.id]; if (e) {history.pushState(null, "", "?s=" + encodeURIComponent(b.dataset.id)); route()} return}
   if (a === "play") return play();
