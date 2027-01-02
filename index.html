@@ -167,6 +167,7 @@ dialog.how button{width:100%}
 .rep ul{margin:12px 0 0;padding-left:20px;font-size:14.5px}
 @media (prefers-reduced-motion:reduce){.ring .r1,.bar i{transition:none}}
 @media (max-height:600px){.pcard{max-height:26vh}.ring{width:120px}}
+.pg62{font-size:15px;margin:16px 4px 6px;color:#163451}
 </style>
 </head>
 <body>
@@ -290,7 +291,8 @@ const addBtn = () => `<button class="add" data-a="scan"><svg width="22" height="
 let SC = null;
 const loadQR = () => window.jsQR ? Promise.resolve() : new Promise((res, rej) => {const s = document.createElement("script"); s.src = "jsqr.min.js"; s.onload = res; s.onerror = rej; document.head.append(s)});
 function idFrom(text) {
-  try {const u = new URL(String(text).trim()); if (!/moviaden-web/.test(u.pathname)) return ""; const id = u.searchParams.get("s"); return id && /^[\w-]{6,200}$/.test(id) ? id : ""} catch (e) {return ""}
+  /* QR d'un programme entier : « p:… » (toutes ses séances arrivent d'un coup). */
+  try {const u = new URL(String(text).trim()); if (!/moviaden-web/.test(u.pathname)) return ""; const pid = u.searchParams.get("p"); if (pid && /^[\w-]{6,200}$/.test(pid)) return "p:" + pid; const id = u.searchParams.get("s"); return id && /^[\w-]{6,200}$/.test(id) ? id : ""} catch (e) {return ""}
 }
 async function scan() {
   stopScan();
@@ -323,6 +325,7 @@ async function scan() {
 function stopScan() {if (!SC) return; clearTimeout(SC.t); if (SC.stream) SC.stream.getTracks().forEach(t => t.stop()); SC.o.remove(); document.body.style.overflow = ""; SC = null}
 function found(id) {
   stopScan(); try {navigator.vibrate && navigator.vibrate(60)} catch (e) {}
+  if (id.startsWith("p:")) {history.pushState(null, "", "?p=" + encodeURIComponent(id.slice(2))); return route()}
   history.pushState(null, "", "?s=" + encodeURIComponent(id)); ADDING = id; route();
 }
 let ADDING = "";
@@ -433,11 +436,14 @@ function showSeance(id, s, offline) {
 }
 function showHome() {
   CUR = null;
-  const m = nos(), L = Object.entries(m).sort((a, b) => (b[1].no || 0) - (a[1].no || 0));
+  const m = nos(), L0 = Object.entries(m), PN = [...new Set(L0.filter(([, e]) => e.p).map(([, e]) => e.p.n))];
+  /* Programmes de l'enseignant d'abord, rangés S1.1, S1.2… ; puis les séances seules, la plus récente en haut. */
+  const L = [...PN.flatMap(n => L0.filter(([, e]) => e.p && e.p.n === n).sort((a, b) => a[1].p.w - b[1].p.w || a[1].p.k - b[1].p.k)), ...L0.filter(([, e]) => !e.p).sort((a, b) => (b[1].no || 0) - (a[1].no || 0))];
   document.title = "Mes séances · Moviaden";
+  setTimeout(syncProgs, 800);
   if (history.replaceState) history.replaceState(null, "", location.pathname);
   $("#app").innerHTML = `${topBar()}<h1 style="margin:6px 2px 14px">Mes séances</h1>${addBtn()}
-    ${L.length ? `<div class="list" style="margin-top:14px">${L.map(([id, e]) => `<div class="itw"><button class="it" data-a="open" data-id="${esc(id)}">${tileHTML({...e.s, disp: String(e.no)})}<div><b>Séance ${e.no} · ${esc(e.s.obj || e.s.title || "Séance")}</b><span>${esc(format(e.s).t)} · ${(e.s.exos || []).length} exercices${e.done ? ` · faite ${e.done} fois` : ""}${e.s.disp ? ` · réf. ${esc(e.s.disp)}` : ""}</span></div><span class="chev">›</span></button><button class="itx" data-a="unkeep" data-id="${esc(id)}" aria-label="Retirer la séance ${e.no} de Mes séances"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>`).join("")}</div>
+    ${L.length ? `<div class="list" style="margin-top:14px">${L.map(([id, e], i) => `${e.p && (!i || !L[i - 1][1].p || L[i - 1][1].p.n !== e.p.n) ? `<h2 class="pg62">Programme · ${esc(e.p.n)}</h2>` : !e.p && i && L[i - 1][1].p ? `<h2 class="pg62">Séances</h2>` : ""}<div class="itw"><button class="it" data-a="open" data-id="${esc(id)}">${tileHTML({...e.s, disp: e.p ? `S${e.p.w + 1}.${e.p.k + 1}` : String(e.no)})}<div><b>${e.p ? `S${e.p.w + 1}.${e.p.k + 1}` : `Séance ${e.no}`} · ${esc(e.s.obj || e.s.title || "Séance")}</b><span>${esc(format(e.s).t)} · ${(e.s.exos || []).length} exercices${e.done ? ` · faite ${e.done} fois` : ""}${e.s.disp ? ` · réf. ${esc(e.s.disp)}` : ""}</span></div><span class="chev">›</span></button><button class="itx" data-a="unkeep" data-id="${esc(id)}" aria-label="Retirer la séance ${e.no} de Mes séances"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>`).join("")}</div>
       <button class="keep" data-a="transfer" style="display:block;margin:14px auto 0">Transférer vers Mon Moviaden</button>
       <p class="note">Ces séances sont gardées sur ce téléphone et marchent sans internet. Elles se mettent à jour quand ton enseignant les modifie.</p>`
     : `<div class="msg"><b>Aucune séance gardée</b>Touche le bouton ci-dessus et ${IOS ? "prends en photo" : "scanne"} le QR code de ta fiche Moviaden.</div>`}
@@ -458,7 +464,9 @@ async function keepSilently(id, s) {
 async function transfer() {
   const m = nos(), L = Object.entries(m).sort((a, b) => (a[1].no || 0) - (b[1].no || 0));
   if (!L.length) return toast("Aucune séance gardée.");
-  const code = "MOVIADEN:" + L.map(([id, e]) => id + "~" + e.no).join(",");
+  const PN = [...new Set(L.filter(([, e]) => e.p).map(([, e]) => e.p.n))], one = PN.length === 1 ? PN[0] : "";
+  const tok = one ? btoa(unescape(encodeURIComponent(one))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") : "";
+  const code = "MOVIADEN:" + L.map(([id, e]) => id + "~" + e.no + (one && e.p && e.p.n === one ? "~" + e.p.w + "~" + e.p.k : "")).join(",") + (tok ? "\nMOVIADEN-P:" + tok : "");
   let ok = false; try {await navigator.clipboard.writeText(code); ok = true} catch (e) {}
   if (ok) alert(`Code de transfert copié (${L.length} séance${L.length > 1 ? "s" : ""}).\n\nOuvrez Mon Moviaden › Séances › « Ajouter mes séances » : elles arrivent avec leur numéro.`);
   else prompt("Copiez ce code, puis dans Mon Moviaden : Séances › « Ajouter mes séances ».", code);
@@ -761,10 +769,38 @@ document.addEventListener("click", ev => {
   }
 });
 
+/* ---------- Programme de l'enseignant (?p=…) : toutes ses séances, gardées dans l'ordre ---------- */
+async function addProg(pid, quiet) {
+  const P = await fetchSeance(pid), pr = P && P.prog;
+  if (!pr || !Array.isArray(pr.items)) {if (!quiet) fail("Ce programme n’est plus partagé", "Demande à ton enseignant APA de te le partager à nouveau."); return -1}
+  let n = 0;
+  for (const x of pr.items) {
+    const id = String(x.s || ""); if (!/^[\w-]{6,200}$/.test(id)) continue;
+    const p = {n: String(pr.n || "Programme").slice(0, 60), w: +x.w || 0, k: +x.k || 0, pid};
+    if (!store.all()[id]) {try {const s = await fetchSeance(id); if (!s) continue; await keepSilently(id, s); n++} catch (e) {continue}}
+    const m = store.all(); if (m[id]) {m[id].p = p; store.put(m)}
+  }
+  return n;
+}
+let SYNCED = false;
+async function syncProgs() {
+  if (SYNCED || !navigator.onLine) return; SYNCED = true;
+  const pids = [...new Set(Object.values(store.all()).map(e => e.p && e.p.pid).filter(Boolean))]; let n = 0;
+  for (const pid of pids) n += Math.max(0, await addProg(pid, true).catch(() => 0));
+  if (n && !CUR) {showHome(); toast(n > 1 ? `${n} nouvelles séances de ton programme.` : "Une nouvelle séance de ton programme.")}
+}
+
 /* ---------- Démarrage ---------- */
 let BOOT = true;
 async function route() {
   let id = new URLSearchParams(location.search).get("s");
+  const pid = new URLSearchParams(location.search).get("p");
+  if (pid && /^[\w-]{6,200}$/.test(pid)) {
+    BOOT = false; $("#app").innerHTML = `${topBar()}<div class="msg"><b>Programme en préparation…</b>Les séances arrivent dans Mes séances.</div>`;
+    try {const n = await addProg(pid); if (n < 0) return; history.replaceState(null, "", location.pathname); showHome(); toast(n ? `Programme ajouté : ${n} séance${n > 1 ? "s" : ""} ✓` : "Programme à jour ✓")}
+    catch (e) {fail("Programme indisponible", "Vérifie ta connexion internet puis recharge la page.")}
+    return;
+  }
   if (BOOT && STANDALONE) {
     BOOT = false;
     // Lancement depuis l'icône : la séance de l'adresse n'est gardée qu'au tout premier lancement, puis on ouvre Mes séances.
